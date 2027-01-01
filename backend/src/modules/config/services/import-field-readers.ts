@@ -1,4 +1,4 @@
-import { TIME_OF_DAY_PATTERN } from '@/common/utils/time-of-day';
+import { minutesOfDay } from '@/common/utils/time-of-day';
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false; reason: string };
 export type FieldReader<T> = (value: unknown) => Parsed<T>;
@@ -42,7 +42,7 @@ export const readDayOfWeek: FieldReader<number> = (value) =>
     : reject('must be a whole number from 0 (Sunday) to 6 (Saturday)');
 
 export const readTimeOfDay: FieldReader<string> = (value) =>
-  typeof value === 'string' && TIME_OF_DAY_PATTERN.test(value)
+  typeof value === 'string' && Number.isFinite(minutesOfDay(value))
     ? accept(value)
     : reject('must be a time written as HH:mm');
 

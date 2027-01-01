@@ -108,6 +108,19 @@ describe('backup and restore', () => {
     expect(await storedRules()).toEqual(before);
   });
 
+  it('brings back times that older versions stored without checking', async () => {
+    await timeRules().update(
+      { userId: 'u1' },
+      { startTime: '9:05', endTime: '24:00' },
+    );
+    const before = await storedRules();
+    const backup = await database.exportDatabase('1.0.0');
+
+    await restore(backup);
+
+    expect(await storedRules()).toEqual(before);
+  });
+
   it('updates matching time rules instead of adding them twice', async () => {
     const before = await storedRules();
     const backup = await database.exportDatabase('1.0.0');

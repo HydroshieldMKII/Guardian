@@ -236,7 +236,7 @@ describe('DatabaseImportService', () => {
       ['dayOfWeek', -1],
       ['dayOfWeek', 1.5],
       ['dayOfWeek', '1'],
-      ['startTime', '24:00'],
+      ['startTime', 'late'],
       ['endTime', 800],
     ])('rejects a time rule with %s set to %p', async (field, value) => {
       const rule = {
