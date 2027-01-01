@@ -264,8 +264,8 @@ describe('PlexConnectionService', () => {
 
   it('reports a thrown value that is not an error', async () => {
     mockHttpRequest.mockImplementation(() => {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
-      throw 'boom';
+      const thrown: unknown = 'boom';
+      throw thrown;
     });
 
     await expect(connect()).resolves.toMatchObject({

@@ -5,7 +5,7 @@
  */
 
 const bcrypt = require('bcrypt');
-const sqlite3 = require('sqlite3').verbose();
+const Database = require('better-sqlite3');
 const path = require('path');
 const fs = require('fs');
 
@@ -71,29 +71,24 @@ async function updateAdmin() {
     const passwordHash = await bcrypt.hash(newPassword, 12);
 
     // Connect to database
-    const db = new sqlite3.Database(dbPath);
+    const db = new Database(dbPath);
 
     // Update user
-    db.run(
-      'UPDATE admin_users SET passwordHash = ?, updatedAt = datetime("now") WHERE username = ?',
-      [passwordHash, username],
-      function (err) {
-        if (err) {
-          console.error('Error updating user:', err);
-          process.exit(1);
-        }
+    const { changes } = db
+      .prepare(
+        "UPDATE admin_users SET passwordHash = ?, updatedAt = datetime('now') WHERE username = ?",
+      )
+      .run(passwordHash, username);
 
-        if (this.changes === 0) {
-          console.log(`No user found with username: ${username}`);
-          process.exit(1);
-        }
+    if (changes === 0) {
+      console.log(`No user found with username: ${username}`);
+      process.exit(1);
+    }
 
-        console.log(`  Successfully updated password for user: ${username}`);
-        console.log(`  Rows affected: ${this.changes}`);
+    console.log(`Successfully updated password for user: ${username}`);
+    console.log(`Rows affected: ${changes}`);
 
-        db.close();
-      },
-    );
+    db.close();
   } catch (error) {
     console.error('Error:', error);
     process.exit(1);
