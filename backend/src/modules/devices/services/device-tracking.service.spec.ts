@@ -623,4 +623,12 @@ describe('DeviceTrackingService', () => {
       await expect(service.clearSessionKey('sk-1')).resolves.toBeUndefined();
     });
   });
+
+  it('records a new device when the app default is to allow', async () => {
+    usersService.getEffectiveDefaultBlock.mockResolvedValue(false);
+
+    await service.processSessionsForDeviceTracking(sessionsResponse(session()));
+
+    expect(callArgs<[UserDevice]>(deviceRepo.save)[0].status).toBe('pending');
+  });
 });

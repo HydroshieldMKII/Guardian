@@ -153,4 +153,13 @@ describe('UserPortalController', () => {
       });
     });
   });
+
+  it('refuses an unknown session type', async () => {
+    const stranger = requestFor(undefined);
+    Object.assign(stranger, { user: { userType: 'guest' } });
+
+    await expect(controller.getMyDevices(stranger)).rejects.toThrow(
+      'Invalid session type',
+    );
+  });
 });

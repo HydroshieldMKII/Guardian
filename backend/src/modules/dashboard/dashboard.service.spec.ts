@@ -193,4 +193,12 @@ describe('DashboardService', () => {
       await expect(service.getDashboardData()).rejects.toBe(bare);
     });
   });
+
+  it('logs the error itself when it has no stack', async () => {
+    devicesService.getAllDevices.mockRejectedValue(
+      Object.assign(new Error('bare'), { stack: undefined }),
+    );
+
+    await expect(service.getDashboardData()).rejects.toThrow('bare');
+  });
 });

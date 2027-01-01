@@ -618,4 +618,14 @@ describe('DatabaseImportService', () => {
       );
     });
   });
+
+  it('requires a user id on an imported preference', async () => {
+    await expect(
+      importing({
+        exportedAt: new Date().toISOString(),
+        version: '1.3.5',
+        data: { userPreferences: [{ username: 'alice' }] },
+      }),
+    ).rejects.toThrow(BadRequestException);
+  });
 });

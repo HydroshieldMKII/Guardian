@@ -296,4 +296,10 @@ describe('TimePolicyService', () => {
       );
     });
   });
+
+  it('summarises the policies of one device', async () => {
+    await expect(service.getPolicySummary('u1', 'dev-1')).resolves.toBe(
+      'No time restrictions',
+    );
+  });
 });
