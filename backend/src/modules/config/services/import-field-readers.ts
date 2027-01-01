@@ -1,3 +1,5 @@
+import { minutesOfDay } from '@/common/utils/time-of-day';
+
 export type Parsed<T> = { ok: true; value: T } | { ok: false; reason: string };
 export type FieldReader<T> = (value: unknown) => Parsed<T>;
 export type FieldReaders<T> = { [K in keyof T]-?: FieldReader<T[K]> };
@@ -30,6 +32,19 @@ export const readCount: FieldReader<number> = (value) =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0
     ? accept(value)
     : reject('must be a whole number of at least 0');
+
+export const readDayOfWeek: FieldReader<number> = (value) =>
+  typeof value === 'number' &&
+  Number.isInteger(value) &&
+  value >= 0 &&
+  value <= 6
+    ? accept(value)
+    : reject('must be a whole number from 0 (Sunday) to 6 (Saturday)');
+
+export const readTimeOfDay: FieldReader<string> = (value) =>
+  typeof value === 'string' && Number.isFinite(minutesOfDay(value))
+    ? accept(value)
+    : reject('must be a time written as HH:mm');
 
 export const readDate: FieldReader<Date> = (value) => {
   const parsed = typeof value === 'string' ? new Date(value) : null;

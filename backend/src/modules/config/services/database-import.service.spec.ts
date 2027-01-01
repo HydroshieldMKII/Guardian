@@ -156,7 +156,7 @@ describe('DatabaseImportService', () => {
       expect(message).toContain('settings[1] must be an object');
     });
 
-    it.each(['userDevices', 'userPreferences'])(
+    it.each(['userDevices', 'userPreferences', 'userTimeRules'])(
       'rejects a null entry in %s',
       async (collection) => {
         expect(await rejection({ data: { [collection]: [null] } })).toContain(
@@ -226,6 +226,47 @@ describe('DatabaseImportService', () => {
         }),
       ).toContain(`userPreferences[0].${field}`);
     });
+
+    it.each([
+      ['userId', null],
+      ['deviceIdentifier', 4],
+      ['ruleName', null],
+      ['enabled', 'yes'],
+      ['dayOfWeek', 7],
+      ['dayOfWeek', -1],
+      ['dayOfWeek', 1.5],
+      ['dayOfWeek', '1'],
+      ['startTime', 'late'],
+      ['endTime', 800],
+    ])('rejects a time rule with %s set to %p', async (field, value) => {
+      const rule = {
+        userId: 'u1',
+        dayOfWeek: 1,
+        startTime: '22:00',
+        endTime: '23:00',
+      };
+      expect(
+        await rejection({
+          data: { userTimeRules: [{ ...rule, [field]: value }] },
+        }),
+      ).toContain(`userTimeRules[0].${field}`);
+    });
+
+    it.each(['userId', 'dayOfWeek', 'startTime', 'endTime'])(
+      'rejects a time rule without %s',
+      async (field) => {
+        const rule: Record<string, unknown> = {
+          userId: 'u1',
+          dayOfWeek: 0,
+          startTime: '22:00',
+          endTime: '23:00',
+        };
+        delete rule[field];
+        expect(await rejection({ data: { userTimeRules: [rule] } })).toContain(
+          'userTimeRules[0] must have a userId, dayOfWeek, startTime and endTime',
+        );
+      },
+    );
 
     it('rejects the same device twice', async () => {
       const device = { userId: 'u1', deviceIdentifier: 'dev-1' };

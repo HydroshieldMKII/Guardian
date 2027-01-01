@@ -3,6 +3,8 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { AppSettings } from '@/entities/app-settings.entity';
 import { UserDevice } from '@/entities/user-device.entity';
 import { UserPreference } from '@/entities/user-preference.entity';
+import { UserTimeRule } from '@/entities/user-time-rule.entity';
+import { PasswordResetToken } from '@/entities/password-reset-token.entity';
 import { SessionHistory } from '@/entities/session-history.entity';
 import { Notification } from '@/entities/notification.entity';
 import { DatabaseService, ExportData } from './database.service';
@@ -13,6 +15,7 @@ describe('DatabaseService', () => {
   let settingsRepo: Record<string, Mock>;
   let deviceRepo: Record<string, Mock>;
   let preferenceRepo: Record<string, Mock>;
+  let timeRuleRepo: Record<string, Mock>;
   let repos: Map<unknown, Record<string, Mock>>;
   let cleared: unknown[];
   let transaction: Mock;
@@ -56,6 +59,11 @@ describe('DatabaseService', () => {
       save: vi.fn((entity: Partial<UserPreference>) => Promise.resolve(entity)),
     };
 
+    timeRuleRepo = {
+      ...clearableRepo(UserTimeRule),
+      find: vi.fn().mockResolvedValue([]),
+    };
+
     repos = new Map<unknown, Record<string, Mock>>([
       [UserDevice, deviceRepo],
       [UserPreference, preferenceRepo],
@@ -68,6 +76,8 @@ describe('DatabaseService', () => {
       ],
       [Notification, clearableRepo(Notification)],
       [AppSettings, clearableRepo(AppSettings)],
+      [UserTimeRule, timeRuleRepo],
+      [PasswordResetToken, clearableRepo(PasswordResetToken)],
       ['sessions', clearableRepo('sessions')],
       ['admin_users', clearableRepo('admin_users')],
     ]);
@@ -116,15 +126,17 @@ describe('DatabaseService', () => {
       );
     });
 
-    it('carries settings, devices and preferences', async () => {
+    it('carries settings, devices, preferences and time rules', async () => {
       settingsRepo.find.mockResolvedValue([{ key: 'DEFAULT_PAGE' }]);
       deviceRepo.find.mockResolvedValue([{ deviceIdentifier: 'dev-1' }]);
       preferenceRepo.find.mockResolvedValue([{ userId: 'u1' }]);
+      timeRuleRepo.find.mockResolvedValue([{ ruleName: 'Night' }]);
 
       expect((await parsed()).data).toEqual({
         settings: [{ key: 'DEFAULT_PAGE' }],
         userDevices: [{ deviceIdentifier: 'dev-1' }],
         userPreferences: [{ userId: 'u1' }],
+        userTimeRules: [{ ruleName: 'Night' }],
       });
     });
 
@@ -157,9 +169,11 @@ describe('DatabaseService', () => {
         SessionHistory,
         Notification,
         UserPreference,
+        UserTimeRule,
         UserDevice,
         AppSettings,
         'sessions',
+        PasswordResetToken,
         'admin_users',
       ]);
     });

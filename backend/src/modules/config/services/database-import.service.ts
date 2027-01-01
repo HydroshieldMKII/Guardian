@@ -1,14 +1,16 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, Repository } from 'typeorm';
+import { EntityManager, IsNull, Repository } from 'typeorm';
 import { serialTransaction } from '@/database/serial-transaction';
 import { AppSettings } from '@/entities/app-settings.entity';
 import { UserDevice } from '@/entities/user-device.entity';
 import { UserPreference } from '@/entities/user-preference.entity';
+import { UserTimeRule } from '@/entities/user-time-rule.entity';
 import {
   ImportedDevice,
   ImportedPreference,
   ImportedSetting,
+  ImportedTimeRule,
   parseImportPayload,
 } from '@/modules/config/services/import-payload';
 import { isSecretMask } from '@/modules/config/services/public-setting';
@@ -50,12 +52,14 @@ export class DatabaseImportService {
   ): Promise<ImportOutcome> {
     this.logger.log('Starting database import...');
 
-    const { settings, devices, preferences } = parseImportPayload(rawPayload);
+    const { settings, devices, preferences, timeRules } =
+      parseImportPayload(rawPayload);
 
     this.logger.debug('Import data contains:', {
       settings: settings.length,
       userDevices: devices.length,
       userPreferences: preferences.length,
+      userTimeRules: timeRules.length,
     });
 
     const outcome = await serialTransaction(
@@ -73,13 +77,20 @@ export class DatabaseImportService {
         for (const preference of preferences) {
           await this.importPreference(manager, preference);
         }
+        for (const timeRule of timeRules) {
+          await this.importTimeRule(manager, timeRule);
+        }
         return settingOutcomes;
       },
     );
 
     const skipped = outcome.filter((entry) => entry === 'skipped').length;
     const imported =
-      outcome.length - skipped + devices.length + preferences.length;
+      outcome.length -
+      skipped +
+      devices.length +
+      preferences.length +
+      timeRules.length;
     const changedSettings = outcome.filter(
       (entry): entry is AppliedSetting => typeof entry === 'object',
     );
@@ -167,14 +178,40 @@ export class DatabaseImportService {
       where: { userId: preference.userId },
     });
 
-    if (existing) {
-      existing.defaultBlock = preference.defaultBlock ?? null;
-      existing.username = preference.username || existing.username;
-    }
-
-    await repository.save(existing ?? repository.create(preference));
+    await repository.save(
+      existing
+        ? Object.assign(existing, preference, {
+            defaultBlock: preference.defaultBlock ?? null,
+            username: preference.username || existing.username,
+          })
+        : repository.create(preference),
+    );
     this.logger.debug(
       `${existing ? 'Updated' : 'Created'} preference for user ${preference.userId}`,
+    );
+  }
+
+  private async importTimeRule(
+    manager: EntityManager,
+    { deviceIdentifier, ruleName, enabled, ...window }: ImportedTimeRule,
+  ): Promise<void> {
+    const repository = manager.getRepository(UserTimeRule);
+    const existing = await repository.findOne({
+      where: { ...window, deviceIdentifier: deviceIdentifier ?? IsNull() },
+    });
+
+    await repository.save(
+      existing
+        ? Object.assign(existing, { ruleName, enabled })
+        : repository.create({
+            ...window,
+            deviceIdentifier: deviceIdentifier ?? undefined,
+            ruleName,
+            enabled,
+          }),
+    );
+    this.logger.debug(
+      `${existing ? 'Updated' : 'Created'} time rule for user ${window.userId}`,
     );
   }
 }
