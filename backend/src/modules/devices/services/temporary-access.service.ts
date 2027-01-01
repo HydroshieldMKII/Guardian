@@ -91,14 +91,4 @@ export class TemporaryAccessService {
 
     return isValid;
   }
-
-  getTemporaryAccessTimeLeft(device: UserDevice): number | null {
-    if (!device.temporaryAccessUntil) {
-      return null;
-    }
-
-    const timeLeft = device.temporaryAccessUntil.getTime() - Date.now();
-
-    return timeLeft > 0 ? Math.ceil(timeLeft / MINUTE_MS) : 0;
-  }
 }

@@ -62,10 +62,6 @@ export class ConfigService implements OnModuleInit {
     await this.initializeDefaultSettings();
   }
 
-  async reloadSettings(): Promise<void> {
-    await this.loadCache();
-  }
-
   async applyStoredSettings(keys: readonly string[]): Promise<void> {
     await this.loadCache();
     const settingKeys = keys.filter(isSettingKey);
@@ -129,16 +125,6 @@ export class ConfigService implements OnModuleInit {
       this.configChangeListeners.set(key, []);
     }
     this.configChangeListeners.get(key)!.push(callback);
-  }
-
-  removeConfigChangeListener(key: string, callback: () => void) {
-    const listeners = this.configChangeListeners.get(key);
-    if (listeners) {
-      const index = listeners.indexOf(callback);
-      if (index > -1) {
-        listeners.splice(index, 1);
-      }
-    }
   }
 
   private notifyConfigChange(key: string) {

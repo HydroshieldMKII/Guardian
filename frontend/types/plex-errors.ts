@@ -27,24 +27,6 @@ export enum PlexErrorCode {
   REQUEST_FAILED = "PLEX_REQUEST_FAILED",
 }
 
-// Structured error response interface (matches backend)
-export interface PlexErrorResponse {
-  success: false;
-  errorCode: PlexErrorCode;
-  message: string;
-  details?: string;
-}
-
-// Success response interface (matches backend)
-export interface PlexSuccessResponse {
-  success: true;
-  message?: string;
-  data?: unknown;
-}
-
-// Union type for all responses
-export type PlexResponse = PlexSuccessResponse | PlexErrorResponse;
-
 // Error display configuration for each error type
 export interface ErrorDisplayConfig {
   title: string;

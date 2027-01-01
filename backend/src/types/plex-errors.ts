@@ -70,25 +70,3 @@ export function createPlexSuccess(
     data,
   };
 }
-
-// Error code to user-friendly message mapping
-export const ERROR_MESSAGES: Record<PlexErrorCode, string> = {
-  [PlexErrorCode.NOT_CONFIGURED]: 'Plex server is not configured',
-  [PlexErrorCode.INVALID_CONFIG]: 'Plex configuration is invalid',
-  [PlexErrorCode.CONNECTION_REFUSED]:
-    'Plex server is unreachable - check if Plex is running and accessible',
-  [PlexErrorCode.CONNECTION_TIMEOUT]:
-    'Connection timeout - check IP address, port and network settings',
-  [PlexErrorCode.NETWORK_ERROR]: 'Network error connecting to Plex server',
-  [PlexErrorCode.AUTH_FAILED]: 'Authentication failed - check your Plex token',
-  [PlexErrorCode.INVALID_TOKEN]: 'Invalid or expired Plex token',
-  [PlexErrorCode.UNAUTHORIZED]: 'Unauthorized access to Plex server',
-  [PlexErrorCode.SSL_ERROR]:
-    'SSL/TLS connection error - try disabling SSL or ignoring certificate errors',
-  [PlexErrorCode.CERT_ERROR]:
-    'SSL certificate error - hostname/IP does not match certificate',
-  [PlexErrorCode.SERVER_ERROR]: 'Plex server returned an error',
-  [PlexErrorCode.NOT_FOUND]: 'Requested resource not found on Plex server',
-  [PlexErrorCode.UNKNOWN_ERROR]: 'Unknown error occurred',
-  [PlexErrorCode.REQUEST_FAILED]: 'Request to Plex server failed',
-};
