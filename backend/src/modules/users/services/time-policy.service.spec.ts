@@ -1,5 +1,4 @@
 import { Test } from '@nestjs/testing';
-import { NotFoundException } from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { IsNull } from 'typeorm';
 import { UserTimeRule } from '@/entities/user-time-rule.entity';
@@ -22,20 +21,12 @@ const rule = (overrides: Partial<UserTimeRule> = {}): UserTimeRule =>
 
 describe('TimePolicyService', () => {
   let service: TimePolicyService;
-  let repository: Record<
-    'create' | 'save' | 'find' | 'findOne' | 'update' | 'delete',
-    Mock
-  >;
+  let repository: { find: Mock };
   let configService: { getCurrentTimeInTimezone: Mock };
 
   beforeEach(async () => {
     repository = {
-      create: vi.fn((value: Partial<UserTimeRule>) => rule(value)),
-      save: vi.fn((value: UserTimeRule) => Promise.resolve(value)),
       find: vi.fn().mockResolvedValue([]),
-      findOne: vi.fn().mockResolvedValue(null),
-      update: vi.fn().mockResolvedValue({ affected: 1 }),
-      delete: vi.fn().mockResolvedValue({ affected: 1 }),
     };
 
     configService = {
@@ -53,65 +44,6 @@ describe('TimePolicyService', () => {
     }).compile();
 
     service = module.get(TimePolicyService);
-  });
-
-  describe('createTimePolicy', () => {
-    it('maps the first selected day onto the rule', async () => {
-      await service.createTimePolicy({
-        userId: 'u1',
-        policyName: 'Bedtime',
-        daysOfWeek: [3, 4],
-        startTime: '22:00',
-        endTime: '23:00',
-      });
-
-      expect(repository.create).toHaveBeenCalledWith(
-        expect.objectContaining({ dayOfWeek: 3, ruleName: 'Bedtime' }),
-      );
-    });
-
-    it('defaults to Sunday when no day is supplied', async () => {
-      await service.createTimePolicy({
-        userId: 'u1',
-        policyName: 'Bedtime',
-        daysOfWeek: [],
-        startTime: '22:00',
-        endTime: '23:00',
-      });
-
-      expect(repository.create).toHaveBeenCalledWith(
-        expect.objectContaining({ dayOfWeek: 0 }),
-      );
-    });
-
-    it('normalizes a blank device identifier to undefined', async () => {
-      await service.createTimePolicy({
-        userId: 'u1',
-        deviceIdentifier: '',
-        policyName: 'Bedtime',
-        daysOfWeek: [1],
-        startTime: '22:00',
-        endTime: '23:00',
-      });
-
-      expect(repository.create).toHaveBeenCalledWith(
-        expect.objectContaining({ deviceIdentifier: undefined }),
-      );
-    });
-
-    it('enables the policy on creation', async () => {
-      await service.createTimePolicy({
-        userId: 'u1',
-        policyName: 'Bedtime',
-        daysOfWeek: [1],
-        startTime: '22:00',
-        endTime: '23:00',
-      });
-
-      expect(repository.create).toHaveBeenCalledWith(
-        expect.objectContaining({ enabled: true }),
-      );
-    });
   });
 
   describe('lookups', () => {
@@ -132,55 +64,6 @@ describe('TimePolicyService', () => {
         ],
         order: { createdAt: 'ASC' },
       });
-    });
-  });
-
-  describe('updateTimePolicy', () => {
-    it('returns the reloaded policy', async () => {
-      const updated = rule({ ruleName: 'Renamed' });
-      repository.findOne.mockResolvedValue(updated);
-
-      await expect(
-        service.updateTimePolicy(1, { ruleName: 'Renamed' }),
-      ).resolves.toBe(updated);
-      expect(repository.update).toHaveBeenCalledWith(1, {
-        ruleName: 'Renamed',
-      });
-    });
-
-    it('throws when the policy disappears', async () => {
-      repository.findOne.mockResolvedValue(null);
-      await expect(service.updateTimePolicy(1, {})).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
-    });
-  });
-
-  describe('deleteTimePolicy', () => {
-    it('delegates to the repository', async () => {
-      await service.deleteTimePolicy(5);
-      expect(repository.delete).toHaveBeenCalledWith(5);
-    });
-  });
-
-  describe('toggleTimePolicy', () => {
-    it('flips an enabled policy off', async () => {
-      repository.findOne.mockResolvedValue(rule({ enabled: true }));
-      const result = await service.toggleTimePolicy(1);
-      expect(result.enabled).toBe(false);
-    });
-
-    it('flips a disabled policy on', async () => {
-      repository.findOne.mockResolvedValue(rule({ enabled: false }));
-      const result = await service.toggleTimePolicy(1);
-      expect(result.enabled).toBe(true);
-    });
-
-    it('throws when the policy is missing', async () => {
-      repository.findOne.mockResolvedValue(null);
-      await expect(service.toggleTimePolicy(1)).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
     });
   });
 

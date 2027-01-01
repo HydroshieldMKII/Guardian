@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { PlexStatus } from "@/types";
 import { ERROR_DISPLAY_CONFIG, PlexErrorCode } from "@/types/plex-errors";
-import { ErrorHandler, PlexErrorHandler } from "@/components/error-handler";
+import { ErrorHandler } from "@/components/error-handler";
 
 const status = (overrides: Partial<PlexStatus> = {}): PlexStatus => ({
   configured: true,
@@ -12,10 +12,6 @@ const status = (overrides: Partial<PlexStatus> = {}): PlexStatus => ({
 });
 
 describe("ErrorHandler", () => {
-  it("is also exported under its legacy name", () => {
-    expect(PlexErrorHandler).toBe(ErrorHandler);
-  });
-
   describe("backend errors", () => {
     it("takes priority over any Plex status", () => {
       render(

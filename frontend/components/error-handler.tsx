@@ -167,6 +167,3 @@ export function ErrorHandler({
     </div>
   );
 }
-
-// Backward compatibility alias
-export const PlexErrorHandler = ErrorHandler;

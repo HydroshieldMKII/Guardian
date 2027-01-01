@@ -131,16 +131,6 @@ export class ConfigService implements OnModuleInit {
     this.configChangeListeners.get(key)!.push(callback);
   }
 
-  removeConfigChangeListener(key: string, callback: () => void) {
-    const listeners = this.configChangeListeners.get(key);
-    if (listeners) {
-      const index = listeners.indexOf(callback);
-      if (index > -1) {
-        listeners.splice(index, 1);
-      }
-    }
-  }
-
   private notifyConfigChange(key: string) {
     const listeners = this.configChangeListeners.get(key);
     if (listeners) {

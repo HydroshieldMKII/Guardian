@@ -98,28 +98,26 @@ jest.mock("@/components/device-management", () => ({
 jest.mock("@/components/error-handler", () => ({
   ErrorHandler: ({
     backendError,
-    onRetry,
-  }: {
-    backendError: string;
-    onRetry: () => void;
-  }) => (
-    <div>
-      <div>backend-error:{backendError}</div>
-      <button onClick={onRetry}>retry backend</button>
-    </div>
-  ),
-  PlexErrorHandler: ({
     plexStatus,
+    onRetry,
     onShowSettings,
   }: {
-    plexStatus: { connectionStatus?: string } | null;
-    onShowSettings: () => void;
-  }) => (
-    <div>
-      <span>{`plex-error:${plexStatus?.connectionStatus ?? "none"}`}</span>
-      <button onClick={onShowSettings}>open settings</button>
-    </div>
-  ),
+    backendError?: string;
+    plexStatus?: { connectionStatus?: string } | null;
+    onRetry?: () => void;
+    onShowSettings?: () => void;
+  }) =>
+    backendError ? (
+      <div>
+        <div>backend-error:{backendError}</div>
+        <button onClick={onRetry}>retry backend</button>
+      </div>
+    ) : (
+      <div>
+        <span>{`plex-error:${plexStatus?.connectionStatus ?? "none"}`}</span>
+        <button onClick={onShowSettings}>open settings</button>
+      </div>
+    ),
 }));
 
 const dashboardData = (

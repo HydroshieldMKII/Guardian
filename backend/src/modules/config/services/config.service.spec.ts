@@ -180,32 +180,6 @@ describe('ConfigService', () => {
     });
   });
 
-  describe('config change listeners', () => {
-    it('does nothing when removing a listener that was never added', () => {
-      const listener = vi.fn();
-      service.addConfigChangeListener('TIMEZONE', listener);
-
-      expect(() =>
-        service.removeConfigChangeListener('TIMEZONE', vi.fn()),
-      ).not.toThrow();
-    });
-
-    it('does nothing when removing from a key with no listeners', () => {
-      expect(() =>
-        service.removeConfigChangeListener('DEFAULT_PAGE', vi.fn()),
-      ).not.toThrow();
-    });
-
-    it('removes a listener that was added', async () => {
-      const listener = vi.fn();
-      service.addConfigChangeListener('TIMEZONE', listener);
-      service.removeConfigChangeListener('TIMEZONE', listener);
-
-      await service.updateSetting('TIMEZONE', '+02:00');
-      expect(listener).not.toHaveBeenCalled();
-    });
-  });
-
   describe('getPublicSettings', () => {
     it('masks the value of a private setting', async () => {
       store.set(
@@ -417,21 +391,6 @@ describe('ConfigService', () => {
 
       await service.updateSetting('DEFAULT_PAGE', 'streams');
       expect(listener).not.toHaveBeenCalled();
-    });
-
-    it('stops calling a removed listener', async () => {
-      const listener = vi.fn();
-      service.addConfigChangeListener('DEFAULT_PAGE', listener);
-      service.removeConfigChangeListener('DEFAULT_PAGE', listener);
-
-      await service.updateSetting('DEFAULT_PAGE', 'streams');
-      expect(listener).not.toHaveBeenCalled();
-    });
-
-    it('tolerates removing a listener that was never added', () => {
-      expect(() =>
-        service.removeConfigChangeListener('DEFAULT_PAGE', vi.fn()),
-      ).not.toThrow();
     });
 
     it('keeps notifying the others when one listener throws', async () => {
