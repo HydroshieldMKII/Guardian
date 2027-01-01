@@ -44,6 +44,7 @@ export function SystemInfo({
   const [checkingUpdates, setCheckingUpdates] = useState(false);
   const [updateStatus, setUpdateStatus] = useState<{
     available: boolean;
+    failed?: boolean;
     latestVersion?: string;
     currentVersion?: string;
     message: string;
@@ -144,6 +145,7 @@ export function SystemInfo({
       console.error("Update check error:", error);
       setUpdateStatus({
         available: false,
+        failed: true,
         message: "Failed to check for updates. Please try again later.",
       });
 
@@ -244,7 +246,15 @@ export function SystemInfo({
         )}
 
         {updateStatus ? (
-          <Banner tone={updateStatus.available ? "info" : "positive"}>
+          <Banner
+            tone={
+              updateStatus.failed
+                ? "danger"
+                : updateStatus.available
+                  ? "info"
+                  : "positive"
+            }
+          >
             {updateStatus.message}
             {updateStatus.available && updateStatus.updateUrl && (
               <>

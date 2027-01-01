@@ -363,6 +363,7 @@ describe("createAdmin", () => {
 
     expect(result.current.setupRequired).toBe(false);
     expect(result.current.user).toEqual(adminUser);
+    expect(result.current.userType).toBe("admin");
   });
 
   it("surfaces the server's rejection", async () => {
@@ -383,6 +384,19 @@ describe("createAdmin", () => {
     routes["/api/pg/auth/check-setup"] = () => json({ setupRequired: true });
     const { result } = await renderAuth();
     routes["/api/pg/auth/create-admin"] = () => json({}, { status: 400 });
+
+    await expect(
+      act(async () => {
+        await result.current.createAdmin("testuser", "v@example.com", "a", "a");
+      }),
+    ).rejects.toThrow("Failed to create admin");
+  });
+
+  it("falls back to a generic message when a proxy answers with a web page", async () => {
+    routes["/api/pg/auth/check-setup"] = () => json({ setupRequired: true });
+    const { result } = await renderAuth();
+    routes["/api/pg/auth/create-admin"] = () =>
+      new Response("<html>Bad gateway</html>", { status: 502 });
 
     await expect(
       act(async () => {

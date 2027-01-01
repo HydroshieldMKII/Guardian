@@ -349,7 +349,7 @@ describe("SystemInfo update checks", () => {
       await screen.findByText(
         "Failed to check for updates. Please try again later.",
       ),
-    ).toBeInTheDocument();
+    ).toHaveClass("text-blocked");
   });
 
   it("is disabled until the current version is known", async () => {

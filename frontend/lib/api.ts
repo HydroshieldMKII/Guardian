@@ -36,13 +36,15 @@ class ApiClient {
     const finalOptions = { ...defaultOptions, ...options };
     const response = await fetch(url, finalOptions);
 
-    // Handle 401 Unauthorized - redirect to login silently
     if (response.status === 401) {
       if (typeof window !== "undefined") {
         window.location.href = loginPathReturningToCurrentPage();
-        return {} as T; // Return empty object
       }
-      throw new ApiError(response.status, "Unauthorized", response);
+      throw new ApiError(
+        response.status,
+        "Your session has expired. Please sign in again.",
+        response,
+      );
     }
 
     if (!response.ok) {
@@ -107,20 +109,8 @@ class ApiClient {
     return this.get<T>("/users/hidden/list");
   }
 
-  async hideUser<T>(userId: string): Promise<T> {
-    return this.post<T>(`/users/${userId}/hide`);
-  }
-
-  async showUser<T>(userId: string): Promise<T> {
-    return this.post<T>(`/users/${userId}/show`);
-  }
-
   async toggleUserVisibility<T>(userId: string): Promise<T> {
     return this.post<T>(`/users/${userId}/toggle-visibility`);
-  }
-
-  async updateUserIPPolicy<T>(userId: string, updates: unknown): Promise<T> {
-    return this.post<T>(`/users/${userId}/ip-policy`, updates);
   }
 
   async updateUserConcurrentStreamLimit<T>(
@@ -156,14 +146,6 @@ class ApiClient {
   // Notification methods
   async getAllNotifications<T>(): Promise<T> {
     return this.get<T>("/notifications");
-  }
-
-  async getNotificationsForUser<T>(userId: string): Promise<T> {
-    return this.get<T>(`/notifications/user/${userId}`);
-  }
-
-  async getUnreadCount<T>(userId: string): Promise<T> {
-    return this.get<T>(`/notifications/user/${userId}/unread-count`);
   }
 
   async markNotificationAsRead<T>(notificationId: number): Promise<T> {
@@ -204,10 +186,6 @@ class ApiClient {
 
   async testAppriseConnection<T>(): Promise<T> {
     return this.post<T>(`/config/test-apprise-connection`);
-  }
-
-  async getPlexStatus<T>(): Promise<T> {
-    return this.get<T>(`/config/status/plex`);
   }
 
   // Admin/Script endpoints
@@ -256,3 +234,13 @@ class ApiClient {
 }
 
 export const apiClient = new ApiClient(config.api.baseUrl);
+
+export const succeeds = async (request: Promise<unknown>): Promise<boolean> => {
+  try {
+    await request;
+    return true;
+  } catch (error) {
+    console.error("Request failed:", error);
+    return false;
+  }
+};

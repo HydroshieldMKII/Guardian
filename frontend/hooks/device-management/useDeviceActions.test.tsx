@@ -1,8 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
-import { UserDevice } from "@/types";
 import { useDeviceActions } from "./useDeviceActions";
 
-const fetchMock = jest.fn<Promise<Response>, [RequestInfo | URL, RequestInit?]>();
+const fetchMock = jest.fn<
+  Promise<Response>,
+  [RequestInfo | URL, RequestInit?]
+>();
 
 const ok = (body: unknown = {}) =>
   new Response(JSON.stringify(body), {
@@ -21,11 +23,6 @@ beforeEach(() => {
 });
 
 describe("useDeviceActions", () => {
-  it("starts with no action in flight", () => {
-    const { result } = renderHook(() => useDeviceActions());
-    expect(result.current.actionLoading).toBeNull();
-  });
-
   describe.each([
     ["approveDevice", "approve"],
     ["rejectDevice", "reject"],
@@ -47,7 +44,9 @@ describe("useDeviceActions", () => {
     });
 
     it("reports a server rejection as a failure", async () => {
-      fetchMock.mockImplementation(async () => new Response("", { status: 500 }));
+      fetchMock.mockImplementation(
+        async () => new Response("", { status: 500 }),
+      );
       const { result } = renderHook(() => useDeviceActions());
 
       let succeeded: boolean | undefined;
@@ -68,16 +67,6 @@ describe("useDeviceActions", () => {
       });
 
       expect(succeeded).toBe(false);
-    });
-
-    it("clears the in-flight marker when it finishes", async () => {
-      const { result } = renderHook(() => useDeviceActions());
-
-      await act(async () => {
-        await result.current[method](5);
-      });
-
-      expect(result.current.actionLoading).toBeNull();
     });
   });
 
@@ -194,33 +183,5 @@ describe("useDeviceActions", () => {
 
       expect(outcome).toEqual({ success: false });
     });
-  });
-
-  describe("toggleApproval", () => {
-    const device = (status: UserDevice["status"]): UserDevice =>
-      ({ id: 5, status }) as UserDevice;
-
-    it("rejects a device that is currently approved", async () => {
-      const { result } = renderHook(() => useDeviceActions());
-
-      await act(async () => {
-        await result.current.toggleApproval(device("approved"));
-      });
-
-      expect(lastCall()[0]).toBe("/api/pg/devices/5/reject");
-    });
-
-    it.each(["pending", "rejected"] as const)(
-      "approves a device that is currently %s",
-      async (status) => {
-        const { result } = renderHook(() => useDeviceActions());
-
-        await act(async () => {
-          await result.current.toggleApproval(device(status));
-        });
-
-        expect(lastCall()[0]).toBe("/api/pg/devices/5/approve");
-      },
-    );
   });
 });

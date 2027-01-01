@@ -811,15 +811,21 @@ describe("DeviceManagement device actions", () => {
     await waitFor(() => expect(rejectDevice).toHaveBeenCalledWith(1));
   });
 
-  it("stays quiet when an action reports failure", async () => {
+  it("says so when an action reports failure", async () => {
     approveDevice.mockResolvedValue(false);
     const { user } = await renderSelected();
 
     await user.click(screen.getByRole("button", { name: "approve u-1" }));
     await user.click(screen.getByRole("button", { name: "do it" }));
 
-    await waitFor(() => expect(approveDevice).toHaveBeenCalled());
-    expect(toast).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          description: "Failed to approve this device",
+          variant: "destructive",
+        }),
+      ),
+    );
   });
 
   it("refreshes shortly after a successful action", async () => {
@@ -863,8 +869,14 @@ describe("DeviceManagement device actions", () => {
     await user.click(screen.getByRole("button", { name: "revoke u-1" }));
     await user.click(screen.getByRole("button", { name: "do it" }));
 
-    await waitFor(() => expect(revokeTemporaryAccess).toHaveBeenCalled());
-    expect(toast).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          description: "Failed to remove temporary access",
+          variant: "destructive",
+        }),
+      ),
+    );
   });
 });
 
