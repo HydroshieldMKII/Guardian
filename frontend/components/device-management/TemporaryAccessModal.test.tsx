@@ -27,6 +27,7 @@ jest.mock("@/components/ui/calendar", () => ({
   }) => (
     <div>
       <span>{`calendar:${selected ? selected.toISOString() : "none"}`}</span>
+      <span>{`today-disabled:${disabled(new Date(new Date().setHours(0, 0, 0, 0)))}`}</span>
       <span>{`past-disabled:${disabled(new Date(Date.now() - 86400000))}`}</span>
       <span>{`far-disabled:${disabled(new Date(Date.now() + 11 * 365 * 86400000))}`}</span>
       <span>{`near-disabled:${disabled(new Date(Date.now() + 3 * 86400000))}`}</span>
@@ -365,6 +366,7 @@ describe("TemporaryAccessModal", () => {
       await openCalendar(user);
 
       expect(screen.getByText("past-disabled:true")).toBeInTheDocument();
+      expect(screen.getByText("today-disabled:false")).toBeInTheDocument();
     });
 
     it("disables dates beyond ten years but not nearer ones", async () => {

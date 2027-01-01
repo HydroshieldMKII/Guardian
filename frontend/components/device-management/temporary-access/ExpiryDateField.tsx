@@ -28,10 +28,9 @@ const TIME_PARTS = [
 ];
 
 const isSelectable = (day: Date) => {
-  const now = Date.now();
   return (
-    day.getTime() >= now &&
-    day.getTime() <= now + MAX_TEMPORARY_ACCESS_MINUTES * 60_000
+    day.getTime() >= new Date().setHours(0, 0, 0, 0) &&
+    day.getTime() <= Date.now() + MAX_TEMPORARY_ACCESS_MINUTES * 60_000
   );
 };
 
