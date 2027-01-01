@@ -17,6 +17,9 @@ export interface AppriseResult {
 
 const LOG_PREFIX = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2},\d{3} - ERROR - /;
 
+export const hideUrls = (text: string): string =>
+  text.replace(/:\/\/\S+/g, '://***');
+
 export function describeAppriseFailure(output: string): string {
   if (output.includes('Unsupported URL')) {
     const invalidUrl = /Unsupported URL: (\S+)/.exec(output)?.[1] ?? 'unknown';
@@ -46,7 +49,7 @@ export function runApprise(
   return new Promise((resolve) => {
     const args = ['-vv', '--title', data.title, '--body', data.body, ...urls];
 
-    logger.debug(`Executing apprise with args: ${args.join(' ')}`);
+    logger.debug(`Executing apprise for ${urls.length} service(s)`);
 
     const appriseProcess = spawn('apprise', args, {
       stdio: ['pipe', 'pipe', 'pipe'],
@@ -74,10 +77,10 @@ export function runApprise(
     appriseProcess.on('close', (code) => {
       clearTimeout(timeout);
       logger.debug(`Apprise process exited with code ${code}`);
-      logger.debug(`Apprise stdout: ${stdout}`);
+      logger.debug(`Apprise stdout: ${hideUrls(stdout)}`);
 
       if (stderr) {
-        logger.debug(`Apprise stderr: ${stderr}`);
+        logger.debug(`Apprise stderr: ${hideUrls(stderr)}`);
       }
 
       resolve(
@@ -92,7 +95,7 @@ export function runApprise(
 
     appriseProcess.on('error', (error) => {
       clearTimeout(timeout);
-      logger.error('Apprise process error:', error);
+      logger.error(`Apprise process error: ${errorMessage(error)}`);
       resolve({
         success: false,
         message: `Failed to spawn apprise process: ${errorMessage(error)}`,

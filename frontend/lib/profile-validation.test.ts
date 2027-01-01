@@ -5,12 +5,14 @@ import {
 } from "@/lib/profile-validation";
 
 describe("emailError", () => {
-  it.each(["", "someone@example.com", "first.last@sub.example.org"])(
-    "accepts %p",
-    (email) => {
-      expect(emailError(email)).toBeNull();
-    },
-  );
+  it.each([
+    "",
+    "someone@example.com",
+    "first.last@sub.example.org",
+    "someone+guardian@example.com",
+  ])("accepts %p", (email) => {
+    expect(emailError(email)).toBeNull();
+  });
 
   it.each(["plain", "missing@tld", "@example.com"])("rejects %p", (email) => {
     expect(emailError(email)).toBe("Please enter a valid email address");

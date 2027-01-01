@@ -9,6 +9,7 @@ import { ConfigService } from '@/modules/config/services/config.service';
 import { EmailService } from '@/modules/config/services/email.service';
 import { AuthSessionService } from '@/modules/auth/auth-session.service';
 import { normalizeEmail } from '@/modules/auth/email-address';
+import { hashToken } from '@/modules/auth/token-hash';
 import { ConfirmPasswordResetDto } from '@/modules/auth/dto/password-reset.dto';
 import { appUrl } from '@/config/app.config';
 import { serialTransaction } from '@/database/serial-transaction';
@@ -16,9 +17,6 @@ import { serialTransaction } from '@/database/serial-transaction';
 export const PASSWORD_RESET_TTL_MS = 15 * 60 * 1000;
 
 const TOKEN_BYTES = 48;
-
-const hashToken = (token: string) =>
-  crypto.createHash('sha256').update(token).digest('hex');
 
 @Injectable()
 export class PasswordResetService {
@@ -98,7 +96,7 @@ export class PasswordResetService {
       });
     });
 
-    await this.emailService.sendPasswordResetEmail(
+    void this.emailService.sendPasswordResetEmail(
       admin.email,
       admin.username,
       `${appUrl()}/reset-password?token=${encodeURIComponent(token)}`,

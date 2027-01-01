@@ -6,11 +6,14 @@ import { Session, SessionUserType } from '@/entities/session.entity';
 import { SessionDto } from '@/modules/auth/dto/session.dto';
 import { SESSION_DURATION_MS } from '@/modules/auth/session-cookie';
 import { SessionUser } from '@/modules/auth/session-user.types';
+import { hashToken } from '@/modules/auth/token-hash';
 
 const ACTIVITY_REFRESH_MS = 5 * 60 * 1000;
 
-const newSessionCredentials = () => ({
-  token: crypto.randomBytes(32).toString('hex'),
+const newToken = () => crypto.randomBytes(32).toString('hex');
+
+const sessionCredentials = (token: string) => ({
+  token: hashToken(token),
   expiresAt: new Date(Date.now() + SESSION_DURATION_MS),
   lastActivityAt: new Date(),
 });
@@ -32,8 +35,9 @@ export class AuthSessionService {
   ) {}
 
   async createAdminSession(userId: string): Promise<SessionDto> {
+    const token = newToken();
     const session = await this.sessionRepository.save({
-      ...newSessionCredentials(),
+      ...sessionCredentials(token),
       userId,
       userType: 'admin',
     });
@@ -41,7 +45,7 @@ export class AuthSessionService {
     return {
       id: session.id,
       userId: session.userId,
-      token: session.token,
+      token,
       expiresAt: session.expiresAt,
       createdAt: session.createdAt,
     };
@@ -52,8 +56,9 @@ export class AuthSessionService {
     plexUsername: string;
     plexThumb?: string;
   }): Promise<PlexUserSessionInfo> {
+    const token = newToken();
     const session = await this.sessionRepository.save({
-      ...newSessionCredentials(),
+      ...sessionCredentials(token),
       userId: null,
       userType: 'plex_user',
       plexUserId: plexUserInfo.plexUserId,
@@ -62,7 +67,7 @@ export class AuthSessionService {
     });
 
     return {
-      token: session.token,
+      token,
       expiresAt: session.expiresAt,
       userType: session.userType,
       plexUserId: session.plexUserId,
@@ -74,7 +79,7 @@ export class AuthSessionService {
   async validateSession(token: string): Promise<SessionUser | null> {
     try {
       const session = await this.sessionRepository.findOne({
-        where: { token },
+        where: { token: hashToken(token) },
         relations: { user: true },
       });
 
@@ -126,7 +131,7 @@ export class AuthSessionService {
   }
 
   async logout(token: string): Promise<void> {
-    await this.sessionRepository.delete({ token });
+    await this.sessionRepository.delete({ token: hashToken(token) });
   }
 
   async cleanupExpiredSessions(): Promise<number> {

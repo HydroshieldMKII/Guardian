@@ -269,6 +269,7 @@ describe('ConfigService', () => {
       ['SMTP_FROM_EMAIL', 'guardian@example.com'],
       ['SMTP_FROM_EMAIL', ''],
       ['SMTP_TO_EMAILS', 'a@example.com; b@example.com\nc@example.com'],
+      ['SMTP_TO_EMAILS', 'owner+guardian@example.com'],
       ['SMTP_TO_EMAILS', ''],
       ['DEFAULT_PAGE', 'streams'],
     ] as const)('accepts %s = %p', async (key, value) => {
