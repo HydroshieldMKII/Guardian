@@ -10,7 +10,7 @@ export type AuthLayoutAlign = "center" | "top";
 
 const ALIGN_CLASSES: Record<AuthLayoutAlign, string> = {
   center: "items-center py-16",
-  top: "items-start pt-[max(4rem,calc(50dvh_-_12rem))] pb-16",
+  top: "items-start pt-[max(4rem,calc(50dvh_-_14rem))] pb-16",
 };
 
 export function AuthLayout({
