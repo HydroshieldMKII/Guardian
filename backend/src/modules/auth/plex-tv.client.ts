@@ -146,6 +146,10 @@ export class PlexTvClient {
 
   private request(options: PlexRequest): Promise<PlexHttpResponse> {
     return new Promise((resolve, reject) => {
+      const fail = (error: Error) => {
+        this.logger.error('Plex request error:', error);
+        reject(new Error('Failed to connect to Plex'));
+      };
       const headers: Record<string, string | number> = {
         Accept: 'application/json',
         'X-Plex-Client-Identifier': options.clientId,
@@ -170,6 +174,7 @@ export class PlexTvClient {
         },
         (res) => {
           let data = '';
+          res.on('error', fail);
           res.on('data', (chunk) => (data += chunk));
           res.on('end', () =>
             resolve({ statusCode: res.statusCode ?? 0, body: data }),
@@ -177,10 +182,7 @@ export class PlexTvClient {
         },
       );
 
-      req.on('error', (error) => {
-        this.logger.error('Plex request error:', error);
-        reject(new Error('Failed to connect to Plex'));
-      });
+      req.on('error', fail);
 
       req.setTimeout(PLEX_REQUEST_TIMEOUT_MS, () => {
         req.destroy();

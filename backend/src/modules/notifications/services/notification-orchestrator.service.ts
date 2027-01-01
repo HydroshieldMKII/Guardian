@@ -68,7 +68,7 @@ export class NotificationOrchestratorService {
       );
     } catch (error) {
       this.logger.error('Error creating new device notification', error);
-      throw error;
+      return null;
     }
   }
 
@@ -95,7 +95,7 @@ export class NotificationOrchestratorService {
       );
     } catch (error) {
       this.logger.error('Error creating stream blocked notification', error);
-      throw error;
+      return null;
     }
   }
 
@@ -119,7 +119,7 @@ export class NotificationOrchestratorService {
       );
     } catch (error) {
       this.logger.error('Error creating location change notification', error);
-      throw error;
+      return null;
     }
   }
 

@@ -48,16 +48,10 @@ export function withPlexToken(endpoint: string, token: string): string {
 
 export function toPlexHttpResponse(reply: PlexReply): PlexHttpResponse {
   const text = reply.body.toString();
-  let json: unknown = {};
-  try {
-    json = text ? JSON.parse(text) : {};
-  } catch {
-    json = {};
-  }
   return {
     ok: true,
     status: reply.statusCode,
-    json: () => json,
+    json: () => (text ? JSON.parse(text) : {}) as unknown,
     text: () => text,
   };
 }
@@ -76,6 +70,7 @@ export function dispatchPlexRequest({
   return new Promise((resolve, reject) => {
     const req = send(options, (res) => {
       const chunks: Buffer[] = [];
+      res.on('error', reject);
       res.on('data', (chunk: Buffer) => chunks.push(chunk));
       res.on('end', () =>
         resolve({

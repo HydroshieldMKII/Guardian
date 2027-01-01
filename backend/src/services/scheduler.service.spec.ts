@@ -142,6 +142,21 @@ describe('SchedulerService', () => {
       ).toHaveBeenCalledTimes(1);
     });
 
+    it('does not poll again while the startup sweep is still running', async () => {
+      let finish: () => void = () => undefined;
+      plexService.updateActiveSessions.mockImplementationOnce(
+        () => new Promise<void>((resolve) => (finish = resolve)),
+      );
+      const starting = service.onModuleInit();
+      await tick(0);
+
+      expect(await pollsWithin(30)).toBe(0);
+
+      finish();
+      await starting;
+      expect(await pollsWithin(10)).toBe(1);
+    });
+
     it('listens for refresh interval, strict mode and token changes', async () => {
       await service.onModuleInit();
 
