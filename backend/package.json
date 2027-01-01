@@ -46,7 +46,6 @@
     "passport-jwt": "^4.0.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
-    "sqlite3": "^6.0.1",
     "typeorm": "^1.1.4"
   },
   "devDependencies": {
@@ -81,6 +80,8 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "tar": "^7.5.3"
+    "@nestjs/cli": {
+      "minimatch": "^11.0.25"
+    }
   }
 }
