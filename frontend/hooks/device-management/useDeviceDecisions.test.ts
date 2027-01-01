@@ -57,7 +57,10 @@ beforeEach(() => {
   ].forEach((action) => action.mockResolvedValue(true));
   actions.renameDevice.mockResolvedValue(true);
   actions.grantTemporaryAccess.mockResolvedValue(true);
-  actions.grantBatchTemporaryAccess.mockResolvedValue({ success: true });
+  actions.grantBatchTemporaryAccess.mockResolvedValue({
+    success: true,
+    results: [],
+  });
 });
 
 afterEach(() => jest.useRealTimers());

@@ -206,9 +206,7 @@ export function useDeviceDecisions({
           return;
         }
 
-        const batchResults = result.results as
-          { success: boolean }[] | undefined;
-        failed = batchResults?.filter((r) => !r.success).length ?? 0;
+        failed = result.results.filter((r) => !r.success).length;
       }
 
       refreshSoon();

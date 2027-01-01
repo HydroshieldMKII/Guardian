@@ -3,16 +3,22 @@ import { apiClient, succeeds } from "@/lib/api";
 const postToDevice = (deviceId: number, action: string, body?: unknown) =>
   succeeds(apiClient.post(`/devices/${deviceId}/${action}`, body));
 
+type BatchAccessResult =
+  { success: true; results: { success: boolean }[] } | { success: false };
+
 const grantBatchTemporaryAccess = async (
   deviceIds: number[],
   durationMinutes: number,
   bypassPolicies?: boolean,
-): Promise<{ success: boolean; results?: unknown }> => {
+): Promise<BatchAccessResult> => {
   try {
-    const { results } = await apiClient.post<{ results?: unknown }>(
-      "/devices/batch/temporary-access",
-      { deviceIds, durationMinutes, bypassPolicies },
-    );
+    const { results } = await apiClient.post<{
+      results: { success: boolean }[];
+    }>("/devices/batch/temporary-access", {
+      deviceIds,
+      durationMinutes,
+      bypassPolicies,
+    });
     return { success: true, results };
   } catch (error) {
     console.error("Error granting batch temporary access:", error);
