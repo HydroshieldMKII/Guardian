@@ -6,6 +6,7 @@ import { PageLoader } from "@/components/three-dot-loader";
 import { ErrorHandler } from "@/components/error-handler";
 import { BrandedAuthPage } from "@/components/auth-form/BrandedAuthPage";
 import { LoginForm } from "@/components/login/LoginForm";
+import { sessionExpired } from "@/lib/auth/return-to";
 
 export default function LoginPage() {
   const { isLoading, isAuthenticated, backendError, retryConnection } =
@@ -30,7 +31,14 @@ export default function LoginPage() {
   }
 
   return (
-    <BrandedAuthPage description="Sign in to your account" align="top">
+    <BrandedAuthPage
+      description={
+        sessionExpired(window.location.search)
+          ? "Your session has expired. Please sign in again."
+          : "Sign in to your account"
+      }
+      align="top"
+    >
       <LoginForm theme={theme} />
     </BrandedAuthPage>
   );

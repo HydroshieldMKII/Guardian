@@ -1,4 +1,5 @@
 const RETURN_TO_PARAM = "returnTo";
+const EXPIRED_PARAM = "expired";
 const ORIGIN_PROBE = "http://return-to.invalid";
 const BACKSLASH = "\\";
 
@@ -31,10 +32,15 @@ export const loginPathReturningTo = (path: string) => {
   return `/login?${RETURN_TO_PARAM}=${encodeURIComponent(target)}`;
 };
 
-export const loginPathReturningToCurrentPage = () =>
-  loginPathReturningTo(
+export const expiredLoginPath = () => {
+  const path = loginPathReturningTo(
     `${window.location.pathname}${window.location.search}${window.location.hash}`,
   );
+  return `${path}${path.includes("?") ? "&" : "?"}${EXPIRED_PARAM}=1`;
+};
+
+export const sessionExpired = (search: string) =>
+  new URLSearchParams(search).has(EXPIRED_PARAM);
 
 export const returnPathFrom = (search: string) =>
   safeReturnPath(new URLSearchParams(search).get(RETURN_TO_PARAM));
