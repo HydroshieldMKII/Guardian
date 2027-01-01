@@ -170,4 +170,14 @@ describe('RuleController', () => {
       });
     });
   });
+
+  it('logs a batch failure that carries no stack', async () => {
+    timeRuleService.getAllTimeRules.mockRejectedValue(
+      Object.assign(new Error('bare'), { stack: undefined }),
+    );
+
+    await expect(
+      controller.getTimeRulesBatch({ userIds: ['u1'] }),
+    ).resolves.toEqual({ u1: [] });
+  });
 });

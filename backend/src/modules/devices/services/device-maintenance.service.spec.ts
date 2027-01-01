@@ -184,4 +184,12 @@ describe('DeviceMaintenanceService', () => {
       expect(deviceRepo.delete).toHaveBeenCalledWith({ id: In([]) });
     });
   });
+
+  it('counts nothing when no pending device can be processed', async () => {
+    configService.getSetting.mockResolvedValue(true);
+    devicesService.getPendingDevices.mockResolvedValue([userDevice()]);
+    usersService.getEffectiveDefaultBlock.mockRejectedValue(new Error('down'));
+
+    await expect(service.enforceStrictModeOnPendingDevices()).resolves.toBe(0);
+  });
 });

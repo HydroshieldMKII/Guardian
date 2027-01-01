@@ -261,4 +261,15 @@ describe('PlexConnectionService', () => {
       });
     });
   });
+
+  it('reports a thrown value that is not an error', async () => {
+    mockHttpRequest.mockImplementation(() => {
+      // eslint-disable-next-line @typescript-eslint/only-throw-error
+      throw 'boom';
+    });
+
+    await expect(connect()).resolves.toMatchObject({
+      errorCode: PlexErrorCode.UNKNOWN_ERROR,
+    });
+  });
 });
