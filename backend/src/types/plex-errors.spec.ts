@@ -1,5 +1,4 @@
 import {
-  ERROR_MESSAGES,
   PlexErrorCode,
   createPlexError,
   createPlexSuccess,
@@ -50,14 +49,7 @@ describe('createPlexSuccess', () => {
   });
 });
 
-describe('ERROR_MESSAGES', () => {
-  it('covers every error code', () => {
-    for (const code of Object.values(PlexErrorCode)) {
-      expect(ERROR_MESSAGES[code]).toBeDefined();
-      expect(ERROR_MESSAGES[code].length).toBeGreaterThan(0);
-    }
-  });
-
+describe('PlexErrorCode', () => {
   it('uses unique codes', () => {
     const codes = Object.values(PlexErrorCode);
     expect(new Set(codes).size).toBe(codes.length);

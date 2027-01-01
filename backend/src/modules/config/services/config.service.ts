@@ -62,10 +62,6 @@ export class ConfigService implements OnModuleInit {
     await this.initializeDefaultSettings();
   }
 
-  async reloadSettings(): Promise<void> {
-    await this.loadCache();
-  }
-
   async applyStoredSettings(keys: readonly string[]): Promise<void> {
     await this.loadCache();
     const settingKeys = keys.filter(isSettingKey);
