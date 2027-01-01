@@ -90,7 +90,7 @@ export class EmailTemplateService {
   private ipDetailRow(label: string, address: string): string {
     return this.detailRow(
       label,
-      `<a href="https://ipinfo.io/${address}" target="_blank" rel="noopener noreferrer" style="color: #4488ff; text-decoration: underline;">${address}</a>`,
+      `<a href="https://ipinfo.io/${encodeURIComponent(address)}" target="_blank" rel="noopener noreferrer" style="color: #4488ff; text-decoration: underline;">${this.escapeHtml(address)}</a>`,
     );
   }
 
@@ -175,10 +175,6 @@ export class EmailTemplateService {
     const safeDeviceName = deviceName ? this.escapeHtml(deviceName) : undefined;
     const safeNote = note ? this.escapeHtml(note) : undefined;
     const safeStopCode = stopCode ? this.escapeHtml(stopCode) : undefined;
-    const safeIpAddress = ipAddress ? encodeURIComponent(ipAddress) : undefined;
-    const safeOldIpAddress = oldIpAddress
-      ? encodeURIComponent(oldIpAddress)
-      : undefined;
 
     const rows = [this.detailRow('User', this.escapeHtml(username))];
 
@@ -186,11 +182,11 @@ export class EmailTemplateService {
       rows.push(this.detailRow('Device', safeDeviceName));
     }
 
-    if (safeOldIpAddress && safeIpAddress) {
-      rows.push(this.ipDetailRow('Old IP', safeOldIpAddress));
-      rows.push(this.ipDetailRow('New IP', safeIpAddress));
-    } else if (safeIpAddress) {
-      rows.push(this.ipDetailRow('IP Address', safeIpAddress));
+    if (oldIpAddress && ipAddress) {
+      rows.push(this.ipDetailRow('Old IP', oldIpAddress));
+      rows.push(this.ipDetailRow('New IP', ipAddress));
+    } else if (ipAddress) {
+      rows.push(this.ipDetailRow('IP Address', ipAddress));
     }
 
     rows.push(

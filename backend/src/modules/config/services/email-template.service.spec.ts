@@ -240,6 +240,13 @@ describe('EmailTemplateService', () => {
       expect(html).not.toContain('onload="x');
       expect(html).toContain('https://ipinfo.io/1.2.3.4%22%20onload%3D%22x');
     });
+
+    it('escapes an address where it is shown', () => {
+      const html = notification({ ipAddress: '<b>1.2.3.4</b>' });
+
+      expect(html).not.toContain('<b>');
+      expect(html).toContain('&lt;b&gt;1.2.3.4&lt;/b&gt;</a>');
+    });
   });
 
   describe('detail rows', () => {
@@ -273,6 +280,23 @@ describe('EmailTemplateService', () => {
       expect(html).toContain('>New IP<');
       expect(html).toContain('https://ipinfo.io/10.0.0.1');
       expect(html).toContain('https://ipinfo.io/1.2.3.4');
+    });
+
+    it('shows an ipv6 address as it is written', () => {
+      const html = notification({ ipAddress: '2001:db8::1' });
+
+      expect(html).toContain('>2001:db8::1</a>');
+    });
+
+    it('shows both ipv6 addresses on a location change', () => {
+      const html = notification({
+        type: 'location-change',
+        ipAddress: '2001:db8::1',
+        oldIpAddress: '2001:db8::2',
+      });
+
+      expect(html).toContain('>2001:db8::1</a>');
+      expect(html).toContain('>2001:db8::2</a>');
     });
 
     it('ignores an old address with no new one', () => {
