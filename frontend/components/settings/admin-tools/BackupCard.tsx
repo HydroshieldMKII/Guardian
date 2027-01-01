@@ -17,11 +17,11 @@ export function BackupCard({
     <>
       <SettingsCard
         title="Backup & restore"
-        description="Save your settings, user preferences and policies to a file, or load them back."
+        description="Save your settings, devices, users and their rules to a file, or load them back."
       >
         <ActionRow
           title="Export settings"
-          description="Download your settings, user preferences and policies as a file. Devices and session history are not included."
+          description="Download your settings, devices, users and their rules as a file. Session history is not included. Keep the file private: it contains your Plex token and any other saved passwords."
           action={
             <Button
               onClick={() => void backup.exportSettings()}
@@ -41,7 +41,7 @@ export function BackupCard({
 
         <ActionRow
           title="Import settings"
-          description="Load settings, user preferences and policies from a file you exported earlier. This overwrites what you have now."
+          description="Load settings, devices, users and their rules from a file you exported earlier. Anything in the file overwrites what you have now."
           action={
             <>
               <input
