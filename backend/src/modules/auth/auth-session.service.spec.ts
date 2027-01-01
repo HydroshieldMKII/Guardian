@@ -4,6 +4,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { Not } from 'typeorm';
 import { Session } from '@/entities/session.entity';
 import { AuthSessionService } from '@/modules/auth/auth-session.service';
+import { hashToken } from '@/modules/auth/token-hash';
 import { sessionRepository, storedSession } from '@/modules/auth/auth.fixture';
 
 describe('AuthSessionService', () => {
@@ -23,6 +24,9 @@ describe('AuthSessionService', () => {
     service = module.get(AuthSessionService);
   });
 
+  const storedToken = () =>
+    (sessionRepo.save.mock.calls[0] as [{ token: string }])[0].token;
+
   describe('createAdminSession', () => {
     it('stores an admin session with a fresh 64-character token', async () => {
       const result = await service.createAdminSession('admin-1');
@@ -31,6 +35,8 @@ describe('AuthSessionService', () => {
         expect.objectContaining({ userId: 'admin-1', userType: 'admin' }),
       );
       expect(result.token).toHaveLength(64);
+      expect(storedToken()).toBe(hashToken(result.token));
+      expect(storedToken()).not.toBe(result.token);
     });
   });
 
@@ -58,6 +64,7 @@ describe('AuthSessionService', () => {
       expect(result.plexUsername).toBe('guest');
       expect(result.userType).toBe('plex_user');
       expect(result.token).toHaveLength(64);
+      expect(storedToken()).toBe(hashToken(result.token));
     });
 
     it('normalises a missing thumbnail to undefined', async () => {
@@ -81,6 +88,13 @@ describe('AuthSessionService', () => {
         sessionId: 'session-1',
         userType: 'admin',
       });
+    });
+
+    it('looks the session up by the hash of its token', async () => {
+      await service.validateSession('token-1');
+      expect(sessionRepo.findOne).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { token: hashToken('token-1') } }),
+      );
     });
 
     it('refreshes the last activity timestamp', async () => {
@@ -192,7 +206,9 @@ describe('AuthSessionService', () => {
   describe('session cleanup', () => {
     it('deletes the session on logout', async () => {
       await service.logout('token-1');
-      expect(sessionRepo.delete).toHaveBeenCalledWith({ token: 'token-1' });
+      expect(sessionRepo.delete).toHaveBeenCalledWith({
+        token: hashToken('token-1'),
+      });
     });
 
     it('reports how many expired sessions were purged', async () => {

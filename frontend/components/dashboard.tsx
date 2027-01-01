@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import StreamsList from "./streams-list";
 import { DeviceManagement } from "./device-management";
-import { PlexErrorHandler, ErrorHandler } from "./error-handler";
+import { ErrorHandler } from "./error-handler";
 import { PageLoader } from "./three-dot-loader";
 
 import type { PlexStatus } from "@/types";
@@ -97,7 +97,7 @@ export function Dashboard() {
 
   if (!plexStatus?.configured || !plexStatus?.hasValidCredentials) {
     return (
-      <PlexErrorHandler
+      <ErrorHandler
         plexStatus={plexStatus}
         onShowSettings={handleShowSettings}
       />

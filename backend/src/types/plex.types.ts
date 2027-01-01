@@ -82,9 +82,3 @@ export interface SessionTerminationResult {
   stoppedSessions: string[];
   errors: string[];
 }
-
-export interface ApiResponse<T = unknown> {
-  message?: string;
-  data?: T;
-  success: boolean;
-}

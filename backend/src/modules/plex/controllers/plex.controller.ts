@@ -4,6 +4,8 @@ import { PlexClient } from '@/modules/plex/services/plex-client';
 import { PlexService } from '@/modules/plex/services/plex.service';
 import { AdminOnly } from '@/modules/auth/decorators/admin-only.decorator';
 
+const MEDIA_ID_PATTERN = /^[\w-]+$/;
+
 @Controller('plex')
 @AdminOnly()
 export class PlexController {
@@ -26,6 +28,13 @@ export class PlexController {
         return res
           .status(400)
           .json({ error: 'Invalid media type. Must be thumb or art.' });
+      }
+
+      if (
+        !MEDIA_ID_PATTERN.test(ratingKey) ||
+        (timestamp && !MEDIA_ID_PATTERN.test(timestamp))
+      ) {
+        return res.status(400).json({ error: 'Invalid media id.' });
       }
 
       // Build the media endpoint

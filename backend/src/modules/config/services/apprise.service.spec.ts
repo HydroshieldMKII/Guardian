@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { EventEmitter } from 'events';
 import { AppriseService } from './apprise.service';
@@ -302,6 +303,42 @@ describe('AppriseService', () => {
         success: false,
         message: 'Apprise notification error: EMFILE',
       });
+    });
+  });
+
+  describe('logging', () => {
+    const logged = async (run: () => Promise<unknown>) => {
+      const spies = (['debug', 'log', 'warn', 'error'] as const).map((level) =>
+        vi.spyOn(Logger.prototype, level).mockImplementation(() => undefined),
+      );
+      await run();
+      const text = JSON.stringify(spies.flatMap((spy) => spy.mock.calls));
+      spies.forEach((spy) => spy.mockRestore());
+      return text;
+    };
+
+    it('keeps service URLs out of the log when a notification fails', async () => {
+      settings.APPRISE_URLS = 'discord://secret-token@channel';
+      const text = await logged(async () => {
+        const pending = service.sendNotification(notification);
+        await vi.advanceTimersByTimeAsync(0);
+        child.finish(1, {
+          stdout: 'Loaded discord://secret-token@channel',
+          stderr: 'Unsupported URL: discord://secret-token@channel',
+        });
+        await pending;
+      });
+
+      expect(text).toContain('Apprise notification failed');
+      expect(text).not.toContain('secret-token');
+    });
+
+    it('keeps an unreadable service URL out of the log', async () => {
+      settings.APPRISE_URLS = 'secret-token-without-a-scheme';
+      const text = await logged(() => service.getAppriseConfig());
+
+      expect(text).toContain('1 invalid Apprise URL(s) found');
+      expect(text).not.toContain('secret-token');
     });
   });
 

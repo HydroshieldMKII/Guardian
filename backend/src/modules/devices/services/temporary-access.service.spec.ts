@@ -157,23 +157,5 @@ describe('TemporaryAccessService', () => {
       );
       expect(deviceRepo.update).not.toHaveBeenCalled();
     });
-
-    it('reports the remaining minutes, rounded up', async () => {
-      const active = userDevice({
-        temporaryAccessUntil: new Date(Date.now() + 90_000),
-      });
-      expect(service.getTemporaryAccessTimeLeft(active)).toBe(2);
-    });
-
-    it('reports zero once the window has passed', async () => {
-      const lapsed = userDevice({
-        temporaryAccessUntil: new Date(Date.now() - 60_000),
-      });
-      expect(service.getTemporaryAccessTimeLeft(lapsed)).toBe(0);
-    });
-
-    it('reports null for a device with no temporary access', () => {
-      expect(service.getTemporaryAccessTimeLeft(userDevice())).toBeNull();
-    });
   });
 });

@@ -11,7 +11,6 @@ import * as dotenv from 'dotenv';
 import * as path from 'path';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
-import * as bodyParser from 'body-parser';
 import {
   apiLimiter,
   authLimiter,
@@ -32,8 +31,8 @@ async function bootstrap() {
 
   app.set('trust proxy', trustProxyHops());
 
-  app.use(bodyParser.json({ limit: '5mb' }));
-  app.use(bodyParser.urlencoded({ limit: '5mb', extended: true }));
+  app.useBodyParser('json', { limit: '5mb' });
+  app.useBodyParser('urlencoded', { limit: '5mb', extended: true });
   app.use(cookieParser());
 
   app.use(helmet());

@@ -227,8 +227,3 @@ export interface Notification {
   createdAt: Date;
   sessionHistoryId?: number;
 }
-
-export interface NotificationData {
-  notifications: Notification[];
-  unreadCount: number;
-}

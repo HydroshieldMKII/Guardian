@@ -16,6 +16,7 @@ import { RaiseRefreshIntervalMinimum1793145600000 } from '@/migrations/20261028-
 import { LowercaseAdminEmails1793232000000 } from '@/migrations/20261029-lowercase-admin-emails';
 import { OpenEmptyIpAllowLists1793235600000 } from '@/migrations/20261029-open-empty-ip-allow-lists';
 import { IndexSessionHistoryLookups1798761600000 } from '@/migrations/20270101-index-session-history-lookups';
+import { HashSessionTokens1798765200000 } from '@/migrations/20270101-hash-session-tokens';
 
 export const ENTITIES = [
   UserDevice,
@@ -36,6 +37,7 @@ export const MIGRATIONS = [
   LowercaseAdminEmails1793232000000,
   OpenEmptyIpAllowLists1793235600000,
   IndexSessionHistoryLookups1798761600000,
+  HashSessionTokens1798765200000,
 ];
 
 export function databasePath(): string {

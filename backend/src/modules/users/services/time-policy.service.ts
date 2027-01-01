@@ -1,28 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
 import { UserTimeRule } from '@/entities/user-time-rule.entity';
 import { isScheduleActive, readClock } from '@/common/utils/time-of-day';
 import { ConfigService } from '@/modules/config/services/config.service';
-
-export interface CreateTimePolicyDto {
-  userId: string;
-  deviceIdentifier?: string;
-  policyName: string;
-  daysOfWeek: number[];
-  startTime: string;
-  endTime: string;
-  priority?: number;
-}
-
-export interface UpdateTimePolicyDto {
-  policyName?: string;
-  enabled?: boolean;
-  daysOfWeek?: number[];
-  startTime?: string;
-  endTime?: string;
-  priority?: number;
-}
 
 @Injectable()
 export class TimePolicyService {
@@ -42,22 +23,6 @@ export class TimePolicyService {
     private readonly configService: ConfigService,
   ) {}
 
-  async createTimePolicy(
-    createDto: CreateTimePolicyDto,
-  ): Promise<UserTimeRule> {
-    const policy = this.timeRuleRepository.create({
-      userId: createDto.userId,
-      deviceIdentifier: createDto.deviceIdentifier || undefined,
-      ruleName: createDto.policyName,
-      dayOfWeek: createDto.daysOfWeek[0] || 0,
-      startTime: createDto.startTime,
-      endTime: createDto.endTime,
-      enabled: true,
-    });
-
-    return this.timeRuleRepository.save(policy);
-  }
-
   async getTimePolicies(userId: string): Promise<UserTimeRule[]> {
     return this.timeRuleRepository.find({
       where: { userId },
@@ -76,32 +41,6 @@ export class TimePolicyService {
       ],
       order: { createdAt: 'ASC' },
     });
-  }
-
-  async updateTimePolicy(
-    id: number,
-    updates: Partial<UserTimeRule>,
-  ): Promise<UserTimeRule> {
-    await this.timeRuleRepository.update(id, updates);
-    const updated = await this.timeRuleRepository.findOne({ where: { id } });
-    if (!updated) {
-      throw new NotFoundException('Time rule not found');
-    }
-    return updated;
-  }
-
-  async deleteTimePolicy(id: number): Promise<void> {
-    await this.timeRuleRepository.delete(id);
-  }
-
-  async toggleTimePolicy(id: number): Promise<UserTimeRule> {
-    const policy = await this.timeRuleRepository.findOne({ where: { id } });
-    if (!policy) {
-      throw new NotFoundException('Time rule not found');
-    }
-
-    policy.enabled = !policy.enabled;
-    return this.timeRuleRepository.save(policy);
   }
 
   async isTimeScheduleAllowed(

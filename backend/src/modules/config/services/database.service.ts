@@ -4,8 +4,10 @@ import { EntityTarget, ObjectLiteral, Repository } from 'typeorm';
 import { AppSettings } from '@/entities/app-settings.entity';
 import { UserDevice } from '@/entities/user-device.entity';
 import { UserPreference } from '@/entities/user-preference.entity';
+import { UserTimeRule } from '@/entities/user-time-rule.entity';
 import { SessionHistory } from '@/entities/session-history.entity';
 import { Notification } from '@/entities/notification.entity';
+import { PasswordResetToken } from '@/entities/password-reset-token.entity';
 import { serialTransaction } from '@/database/serial-transaction';
 
 export interface ExportData {
@@ -15,6 +17,7 @@ export interface ExportData {
     settings: AppSettings[];
     userDevices: UserDevice[];
     userPreferences: UserPreference[];
+    userTimeRules: UserTimeRule[];
   };
 }
 
@@ -43,9 +46,11 @@ const ALL_TABLES: ClearableTable[] = [
   SESSION_HISTORY_TABLE,
   NOTIFICATIONS_TABLE,
   { target: UserPreference, label: 'User preferences' },
+  { target: UserTimeRule, label: 'Time rules' },
   USER_DEVICES_TABLE,
   { target: AppSettings, label: 'App settings' },
   { target: 'sessions', label: 'Sessions' },
+  { target: PasswordResetToken, label: 'Password reset tokens' },
   { target: 'admin_users', label: 'Admin users' },
 ];
 
@@ -68,11 +73,14 @@ export class DatabaseService {
     try {
       this.logger.log('Starting database export...');
 
-      const [settings, userDevices, userPreferences] = await Promise.all([
-        this.settingsRepository.find(),
-        this.settingsRepository.manager.getRepository(UserDevice).find(),
-        this.settingsRepository.manager.getRepository(UserPreference).find(),
-      ]);
+      const { manager } = this.settingsRepository;
+      const [settings, userDevices, userPreferences, userTimeRules] =
+        await Promise.all([
+          this.settingsRepository.find(),
+          manager.getRepository(UserDevice).find(),
+          manager.getRepository(UserPreference).find(),
+          manager.getRepository(UserTimeRule).find(),
+        ]);
 
       const exportData: ExportData = {
         exportedAt: new Date().toISOString(),
@@ -81,11 +89,12 @@ export class DatabaseService {
           settings,
           userDevices,
           userPreferences,
+          userTimeRules,
         },
       };
 
       this.logger.log(
-        `Database export completed: ${settings.length} settings, ${userDevices.length} devices, ${userPreferences.length} preferences`,
+        `Database export completed: ${settings.length} settings, ${userDevices.length} devices, ${userPreferences.length} preferences, ${userTimeRules.length} time rules`,
       );
 
       return JSON.stringify(exportData, null, 2);

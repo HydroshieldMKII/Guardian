@@ -17,12 +17,6 @@ export const isMinuteInWindow = (
 ): boolean =>
   minutes >= minutesOfDay(startTime) && minutes <= minutesOfDay(endTime);
 
-export const isTimeInWindow = (
-  time: string,
-  startTime: string,
-  endTime: string,
-): boolean => isMinuteInWindow(minutesOfDay(time), startTime, endTime);
-
 export const readClock = (shiftedInstant: Date): ClockReading => ({
   dayOfWeek: shiftedInstant.getUTCDay(),
   minutes: shiftedInstant.getUTCHours() * 60 + shiftedInstant.getUTCMinutes(),

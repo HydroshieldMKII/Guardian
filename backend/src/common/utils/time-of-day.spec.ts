@@ -1,7 +1,6 @@
 import {
   TIME_OF_DAY_PATTERN,
   isScheduleActive,
-  isTimeInWindow,
   minutesOfDay,
   readClock,
 } from '@/common/utils/time-of-day';
@@ -13,28 +12,6 @@ describe('minutesOfDay', () => {
     ['23:59', 1439],
   ])('reads %s as %i minutes', (time, minutes) => {
     expect(minutesOfDay(time)).toBe(minutes);
-  });
-});
-
-describe('isTimeInWindow', () => {
-  it('includes the start of the window', () => {
-    expect(isTimeInWindow('08:00', '08:00', '09:00')).toBe(true);
-  });
-
-  it('includes the end of the window', () => {
-    expect(isTimeInWindow('09:00', '08:00', '09:00')).toBe(true);
-  });
-
-  it('excludes the minute after the window', () => {
-    expect(isTimeInWindow('09:01', '08:00', '09:00')).toBe(false);
-  });
-
-  it('compares numerically so unpadded legacy values work', () => {
-    expect(isTimeInWindow('18:39', '9:05', '23:59')).toBe(true);
-  });
-
-  it('excludes a time before the window', () => {
-    expect(isTimeInWindow('07:59', '08:00', '09:00')).toBe(false);
   });
 });
 

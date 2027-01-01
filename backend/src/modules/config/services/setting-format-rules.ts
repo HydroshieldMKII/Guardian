@@ -10,13 +10,14 @@ export const HOST_MAX_LENGTH = 253;
 export const URL_MAX_LENGTH = 2048;
 export const MAX_UTC_OFFSET_HOURS = 14;
 
-const EMAIL_PATTERN = /^[a-zA-Z0-9._%-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+const EMAIL_PATTERN = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const HOSTNAME_PATTERN = /^[A-Za-z0-9_]([A-Za-z0-9_.-]*[A-Za-z0-9_])?$/;
 const UTC_OFFSET_PATTERN = /^([+-])(\d{2}):(\d{2})$/;
 
 export type FormatRule = (value: string) => void;
 
-const isValidEmail = (email: string): boolean => EMAIL_PATTERN.test(email);
+export const isValidEmail = (email: string): boolean =>
+  EMAIL_PATTERN.test(email);
 
 const isBracketedIpv6 = (value: string): boolean =>
   value.startsWith('[') &&

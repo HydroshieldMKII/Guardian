@@ -1,6 +1,7 @@
 import * as nodemailer from 'nodemailer';
 import { SettingValues } from '@/modules/config/settings.catalog';
 import { HttpError } from '@/common/utils/error-types';
+import { isValidEmail } from '@/modules/config/services/setting-format-rules';
 
 export interface SMTPConfig {
   host: string;
@@ -26,7 +27,6 @@ export type SmtpSettings = Pick<
   | 'SMTP_TO_EMAILS'
 >;
 
-const EMAIL_PATTERN = /^[a-zA-Z0-9._%-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const SMTP_TIMEOUT_MS = 15000;
 const IMPLICIT_TLS_PORT = 465;
 const TLS_PORTS = [IMPLICIT_TLS_PORT, 587];
@@ -76,9 +76,7 @@ export const validateSmtpConfig = (config: SMTPConfig): string | null => {
     return 'No recipient email addresses configured. Please provide at least one recipient.';
   }
 
-  const invalidEmails = config.toEmails.filter(
-    (email) => !EMAIL_PATTERN.test(email),
-  );
+  const invalidEmails = config.toEmails.filter((email) => !isValidEmail(email));
   if (invalidEmails.length > 0) {
     return `Invalid email format(s): ${invalidEmails.join(', ')}`;
   }

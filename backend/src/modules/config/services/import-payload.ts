@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { DeviceStatus, UserDevice } from '@/entities/user-device.entity';
 import { UserPreference } from '@/entities/user-preference.entity';
+import { UserTimeRule } from '@/entities/user-time-rule.entity';
 import {
   FieldReaders,
   isRecord,
@@ -9,11 +10,13 @@ import {
   readBoundedText,
   readCount,
   readDate,
+  readDayOfWeek,
   readFields,
   readFilledText,
   readOneOf,
   readText,
   readTextListOrEmpty,
+  readTimeOfDay,
 } from '@/modules/config/services/import-field-readers';
 
 export interface ImportedSetting {
@@ -27,10 +30,16 @@ export type ImportedDevice = Partial<UserDevice> &
 export type ImportedPreference = Partial<UserPreference> &
   Pick<UserPreference, 'userId'>;
 
+export type ImportedTimeRule = Pick<
+  UserTimeRule,
+  'userId' | 'ruleName' | 'enabled' | 'dayOfWeek' | 'startTime' | 'endTime'
+> & { deviceIdentifier: string | null };
+
 export interface ParsedImport {
   settings: ImportedSetting[];
   devices: ImportedDevice[];
   preferences: ImportedPreference[];
+  timeRules: ImportedTimeRule[];
 }
 
 const DEVICE_STATUSES: readonly DeviceStatus[] = [
@@ -81,6 +90,16 @@ const PREFERENCE_READERS: FieldReaders<PreferenceFields> = {
   ipAccessPolicy: readOneOf(['all', 'restricted']),
   allowedIPs: readTextListOrEmpty,
   concurrentStreamLimit: orNull(readCount),
+};
+
+const TIME_RULE_READERS: FieldReaders<ImportedTimeRule> = {
+  userId: readFilledText,
+  deviceIdentifier: optionalText,
+  ruleName: readText,
+  enabled: readBoolean,
+  dayOfWeek: readDayOfWeek,
+  startTime: readTimeOfDay,
+  endTime: readTimeOfDay,
 };
 
 const readCollection = (
@@ -164,6 +183,39 @@ const readPreference = (
   return openEmptyAllowList({ ...fields, userId });
 };
 
+const readTimeRule = (
+  record: Record<string, unknown>,
+  label: string,
+  problems: string[],
+): ImportedTimeRule | null => {
+  const before = problems.length;
+  const {
+    userId,
+    deviceIdentifier,
+    ruleName = '',
+    enabled = true,
+    dayOfWeek,
+    startTime,
+    endTime,
+  } = readFields(record, TIME_RULE_READERS, label, problems);
+  if (problems.length > before) return null;
+  if (!userId || dayOfWeek === undefined || !startTime || !endTime) {
+    problems.push(
+      `${label} must have a userId, dayOfWeek, startTime and endTime`,
+    );
+    return null;
+  }
+  return {
+    userId,
+    deviceIdentifier: deviceIdentifier || null,
+    ruleName,
+    enabled,
+    dayOfWeek,
+    startTime,
+    endTime,
+  };
+};
+
 const reportDuplicates = <T>(
   entries: T[],
   name: string,
@@ -206,6 +258,12 @@ export const parseImportPayload = (raw: unknown): ParsedImport => {
     problems,
     (record, label) => readPreference(record, label, problems),
   );
+  const timeRules = readEntries(
+    readCollection(data, 'userTimeRules', problems),
+    'userTimeRules',
+    problems,
+    (record, label) => readTimeRule(record, label, problems),
+  );
 
   reportDuplicates(settings, 'settings', (s) => s.key, problems);
   reportDuplicates(
@@ -224,5 +282,5 @@ export const parseImportPayload = (raw: unknown): ParsedImport => {
     );
   }
 
-  return { settings, devices, preferences };
+  return { settings, devices, preferences, timeRules };
 };

@@ -41,7 +41,7 @@ export function useSettingsBackup(onSettingsRefresh?: () => void) {
       toast({
         title: "Settings exported",
         description:
-          "Your settings, user preferences and policies were downloaded",
+          "Keep the file private. It contains your Plex token and saved passwords.",
         variant: "success",
       });
     } catch (error) {
