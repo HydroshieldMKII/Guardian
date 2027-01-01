@@ -246,4 +246,10 @@ describe('ConcurrentStreamService', () => {
       expect(info.currentStreams).toBe(0);
     });
   });
+
+  it('drops a session with no user id at all', async () => {
+    await expect(
+      service.filterCountableSessions('u1', [session({ User: {} })]),
+    ).resolves.toHaveLength(0);
+  });
 });

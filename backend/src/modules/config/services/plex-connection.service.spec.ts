@@ -261,4 +261,15 @@ describe('PlexConnectionService', () => {
       });
     });
   });
+
+  it('reports a thrown value that is not an error', async () => {
+    mockHttpRequest.mockImplementation(() => {
+      const thrown: unknown = 'boom';
+      throw thrown;
+    });
+
+    await expect(connect()).resolves.toMatchObject({
+      errorCode: PlexErrorCode.UNKNOWN_ERROR,
+    });
+  });
 });

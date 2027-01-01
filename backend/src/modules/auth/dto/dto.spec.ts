@@ -299,3 +299,11 @@ describe('ConfirmPasswordDto', () => {
     );
   });
 });
+
+describe('AccountUsername', () => {
+  it('leaves a non-string for the validators to reject', () => {
+    expect(propertiesFor(CreateAdminDto, { username: 12345 })).toContain(
+      'username',
+    );
+  });
+});

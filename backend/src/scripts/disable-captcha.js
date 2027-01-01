@@ -4,7 +4,7 @@
  * Usage: node disable-captcha.js
  */
 
-const sqlite3 = require('sqlite3').verbose();
+const Database = require('better-sqlite3');
 const path = require('path');
 const fs = require('fs');
 
@@ -33,7 +33,7 @@ async function disableCaptcha() {
     console.log(`Using database: ${dbPath}\n`);
 
     // Connect to database
-    const db = new sqlite3.Database(dbPath);
+    const db = new Database(dbPath);
 
     // Clear both Turnstile settings
     const settingsToDisable = [
@@ -41,35 +41,21 @@ async function disableCaptcha() {
       'CLOUDFLARE_TURNSTILE_SECRET_KEY',
     ];
 
-    let updateCount = 0;
+    const clear = db.prepare('UPDATE app_settings SET value = ? WHERE key = ?');
 
     for (const key of settingsToDisable) {
-      await new Promise((resolve, reject) => {
-        db.run(
-          'UPDATE app_settings SET value = ? WHERE key = ?',
-          ['', key],
-          function (err) {
-            if (err) {
-              reject(err);
-            } else {
-              if (this.changes > 0) {
-                console.log(` Cleared ${key}`);
-                updateCount++;
-              } else {
-                console.log(`  ${key} not found in database`);
-              }
-              resolve();
-            }
-          },
-        );
-      });
+      if (clear.run('', key).changes > 0) {
+        console.log(`Cleared ${key}`);
+      } else {
+        console.log(`${key} not found in database`);
+      }
     }
 
     db.close();
 
-    console.log(`\n Captcha disabled successfully!`);
+    console.log(`\nCaptcha disabled successfully!`);
   } catch (error) {
-    console.error('\n Error:', error);
+    console.error('\nError:', error);
     process.exit(1);
   }
 }

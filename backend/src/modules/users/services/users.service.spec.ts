@@ -355,4 +355,17 @@ describe('UsersService', () => {
       await expect(service.getEffectiveDefaultBlock('u1')).resolves.toBe(false);
     });
   });
+
+  it('creates a preference for a device with no username', async () => {
+    deviceRepository.findOne.mockResolvedValue({ userId: 'u3' });
+
+    const result = await service.updateUserPreference('u3', true);
+
+    expect(preferenceRepository.create).toHaveBeenCalledWith({
+      userId: 'u3',
+      username: undefined,
+      defaultBlock: true,
+    });
+    expect(result.userId).toBe('u3');
+  });
 });
