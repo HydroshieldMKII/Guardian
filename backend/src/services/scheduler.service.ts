@@ -60,7 +60,7 @@ export class SchedulerService implements OnModuleInit {
       void this.syncPlexUsers();
     });
 
-    await this.handleSessionUpdates();
+    await this.runScheduledSessionUpdate();
     await this.performDeviceCleanup();
     await this.syncPlexUsers();
     await this.enforceStrictMode();
@@ -198,24 +198,7 @@ export class SchedulerService implements OnModuleInit {
     name: 'deviceCleanup',
   })
   async handleDeviceCleanup() {
-    try {
-      const cleanupEnabled = await this.configService.getSetting(
-        'DEVICE_CLEANUP_ENABLED',
-      );
-      const isEnabled = cleanupEnabled === true;
-
-      if (!isEnabled) {
-        this.logger.debug(
-          'Device cleanup is disabled - skipping scheduled cleanup',
-        );
-        return;
-      }
-
-      this.logger.log('Running scheduled device cleanup...');
-      await this.performDeviceCleanup();
-    } catch (error) {
-      this.logger.error('Error during scheduled device cleanup:', error);
-    }
+    await this.performDeviceCleanup();
   }
 
   @Cron('0 0 * * * *', {

@@ -116,6 +116,20 @@ describe('database schema', () => {
     });
   });
 
+  it.each([
+    `session_key = '1' AND ended_at IS NULL`,
+    `session_key = '1'`,
+    `ended_at IS NULL`,
+  ])('looks up sessions where %s through an index', async (condition) => {
+    await upgraded(path.join(workDir, 'fresh.db'), async (dataSource) => {
+      const plan: { detail: string }[] = await dataSource.query(
+        `EXPLAIN QUERY PLAN SELECT * FROM session_history WHERE ${condition}`,
+      );
+      expect(plan).toHaveLength(1);
+      expect(plan[0].detail).toContain('USING INDEX idx_session_history_');
+    });
+  });
+
   it('converts text default_block values to booleans', async () => {
     const database = await legacyDatabase([
       LEGACY_TABLES.textDefaultBlock,

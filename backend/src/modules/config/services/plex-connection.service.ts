@@ -44,6 +44,7 @@ export class PlexConnectionService {
         };
 
         const req = httpModule.request(options, (res) => {
+          res.resume();
           if (res.statusCode === 200) {
             resolve(createPlexSuccess('Successfully connected to Plex server'));
           } else if (res.statusCode === 401) {

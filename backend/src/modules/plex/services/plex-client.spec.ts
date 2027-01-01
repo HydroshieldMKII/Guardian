@@ -296,8 +296,8 @@ describe('PlexClient', () => {
       await reply(mockHttpRequest, 200, 'not json');
 
       const response = await pending;
-      expect(response.json()).toEqual({});
       expect(response.text()).toBe('not json');
+      expect(() => response.json()).toThrow(SyntaxError);
     });
 
     it('rejects a response that carries no status', async () => {
@@ -480,6 +480,13 @@ describe('PlexClient', () => {
       await reply(mockHttpRequest, 200, '{"MediaContainer":{"size":2}}');
 
       await expect(pending).resolves.toEqual({ MediaContainer: { size: 2 } });
+    });
+
+    it('fails on a reply that is not json instead of reporting no sessions', async () => {
+      const pending = client.getSessions();
+      await reply(mockHttpRequest, 200, '<html>Proxy login</html>');
+
+      await expect(pending).rejects.toThrow(SyntaxError);
     });
 
     it('propagates a failure', async () => {

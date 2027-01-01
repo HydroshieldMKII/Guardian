@@ -28,6 +28,7 @@ interface PlexReply {
   body?: string;
   error?: Error;
   timeout?: boolean;
+  cut?: boolean;
 }
 
 interface SentRequest {
@@ -108,6 +109,10 @@ describe('PlexOAuthService', () => {
 
             process.nextTick(() => {
               if (reply.body !== undefined) res.emit('data', reply.body);
+              if (reply.cut) {
+                res.emit('error', new Error('aborted'));
+                return;
+              }
               res.emit('end');
             });
           });
@@ -167,6 +172,14 @@ describe('PlexOAuthService', () => {
       });
       expect(authUrl).toBe(
         'https://app.plex.tv/auth#?clientID=client-1&code=ABCD&context%5Bdevice%5D%5Bproduct%5D=Guardian',
+      );
+    });
+
+    it('fails when plex.tv drops the connection halfway through a reply', async () => {
+      respondWith({ statusCode: 201, body: '{"id"', cut: true });
+
+      await expect(service.createPlexPin('client-1')).rejects.toThrow(
+        'Failed to connect to Plex',
       );
     });
 

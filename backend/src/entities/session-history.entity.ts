@@ -12,6 +12,8 @@ import { UserPreference } from '@/entities/user-preference.entity';
 
 @Entity('session_history')
 @Index(['userId', 'startedAt'])
+@Index('idx_session_history_session_key', ['sessionKey'])
+@Index('idx_session_history_ended_at', ['endedAt'])
 export class SessionHistory {
   @PrimaryGeneratedColumn()
   id: number;

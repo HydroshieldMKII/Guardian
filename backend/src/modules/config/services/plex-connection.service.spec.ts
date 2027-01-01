@@ -35,9 +35,14 @@ describe('PlexConnectionService', () => {
   const optionsOf = (mock: Mock): RequestOptions =>
     callArgs<[RequestOptions]>(mock)[0];
 
-  const respondWith = (res: Partial<IncomingMessage>) => {
-    const listener = callArgs<[unknown, ResponseListener]>(mockHttpRequest)[1];
-    listener(res as IncomingMessage);
+  const resume = vi.fn();
+
+  const respondWith = (
+    res: Partial<IncomingMessage>,
+    mock = mockHttpRequest,
+  ) => {
+    const listener = callArgs<[unknown, ResponseListener]>(mock)[1];
+    listener({ ...res, resume } as Partial<IncomingMessage> as IncomingMessage);
   };
 
   beforeEach(async () => {
@@ -129,8 +134,7 @@ describe('PlexConnectionService', () => {
         true,
         true,
       );
-      const listener = mockHttpsRequest.mock.calls[0][1] as ResponseListener;
-      listener({ statusCode: 200 } as IncomingMessage);
+      respondWith({ statusCode: 200 }, mockHttpsRequest);
       await pending;
 
       expect(mockHttpRequest).not.toHaveBeenCalled();
@@ -151,6 +155,14 @@ describe('PlexConnectionService', () => {
   });
 
   describe('server responses', () => {
+    it('reads the reply to the end so the socket is released', async () => {
+      const pending = connect();
+      respondWith({ statusCode: 200 });
+      await pending;
+
+      expect(resume).toHaveBeenCalledTimes(1);
+    });
+
     it('reports success on a 200', async () => {
       const pending = connect();
       respondWith({ statusCode: 200 });

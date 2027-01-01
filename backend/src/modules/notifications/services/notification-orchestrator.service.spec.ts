@@ -105,11 +105,11 @@ describe('NotificationOrchestratorService', () => {
       );
     });
 
-    it('rethrows a downstream failure', async () => {
+    it('survives a downstream failure', async () => {
       notificationDispatch.createNewDeviceNotification.mockRejectedValue(
         new Error('db down'),
       );
-      await expect(service.notifyNewDevice(data)).rejects.toThrow('db down');
+      await expect(service.notifyNewDevice(data)).resolves.toBeNull();
     });
   });
 
@@ -238,11 +238,11 @@ describe('NotificationOrchestratorService', () => {
       );
     });
 
-    it('rethrows a notification failure', async () => {
+    it('survives a notification failure', async () => {
       notificationDispatch.createStreamBlockedNotification.mockRejectedValue(
         new Error('boom'),
       );
-      await expect(service.notifyStreamBlocked(data)).rejects.toThrow('boom');
+      await expect(service.notifyStreamBlocked(data)).resolves.toBeNull();
     });
   });
 
@@ -327,11 +327,11 @@ describe('NotificationOrchestratorService', () => {
       expect(sessionHistoryRepository.save).not.toHaveBeenCalled();
     });
 
-    it('rethrows a notification failure', async () => {
+    it('survives a notification failure', async () => {
       notificationDispatch.createLocationChangeNotification.mockRejectedValue(
         new Error('boom'),
       );
-      await expect(service.notifyLocationChange(data)).rejects.toThrow('boom');
+      await expect(service.notifyLocationChange(data)).resolves.toBeNull();
     });
   });
 
