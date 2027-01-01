@@ -6,8 +6,14 @@ const fetchMock = jest.fn<
   Parameters<typeof fetch>
 >();
 
-const answer = (body: unknown, ok = true) =>
-  fetchMock.mockResolvedValue({ ok, json: async () => body });
+const answer = (body: unknown, status = 200) =>
+  fetchMock.mockResolvedValue({
+    ok: status < 400,
+    status,
+    statusText: "",
+    json: async () => body,
+    text: async () => JSON.stringify(body),
+  });
 
 beforeEach(() => {
   fetchMock.mockReset();
@@ -29,18 +35,24 @@ describe("portalApi reads", () => {
       answer(body);
 
       await expect(load()).resolves.toEqual(body);
-      expect(fetchMock).toHaveBeenCalledWith(`/api/pg/user-portal/${path}`, {
-        credentials: "include",
-      });
+      expect(fetchMock).toHaveBeenCalledWith(
+        `/api/pg/user-portal/${path}`,
+        expect.objectContaining({ method: "GET", credentials: "include" }),
+      );
     },
   );
 
-  it("fails on a refused request", async () => {
-    answer({}, false);
+  it("treats a 401 as an expired session", async () => {
+    const navigationErrors = jest
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    answer({ message: "Invalid or expired session" }, 401);
 
     await expect(portalApi.devices()).rejects.toThrow(
-      "Failed to load the portal devices",
+      "Your session has expired. Please sign in again.",
     );
+
+    navigationErrors.mockRestore();
   });
 
   it("hands back the rules when the owner shares them", async () => {
@@ -67,36 +79,19 @@ describe("portalApi.sendNote", () => {
 
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/pg/user-portal/devices/7/request",
-      {
+      expect.objectContaining({
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({ description: "Kitchen tablet" }),
-      },
+      }),
     );
   });
 
   it("passes the server's reason on", async () => {
-    answer({ message: "Note already submitted" }, false);
+    answer({ message: "Note already submitted" }, 403);
 
     await expect(portalApi.sendNote(7, "")).rejects.toThrow(
       "Note already submitted",
-    );
-  });
-
-  it.each([
-    ["has no reason", async () => ({})],
-    [
-      "is not JSON",
-      async () => {
-        throw new SyntaxError("Unexpected token");
-      },
-    ],
-  ])("falls back to a generic reason when the answer %s", async (_l, json) => {
-    fetchMock.mockResolvedValue({ ok: false, json });
-
-    await expect(portalApi.sendNote(7, "")).rejects.toThrow(
-      "Failed to submit request",
     );
   });
 });

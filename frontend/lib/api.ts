@@ -1,5 +1,5 @@
 import { config } from "./config";
-import { loginPathReturningToCurrentPage } from "./auth/return-to";
+import { expiredLoginPath } from "./auth/return-to";
 
 export class ApiError extends Error {
   constructor(
@@ -38,7 +38,7 @@ class ApiClient {
 
     if (response.status === 401) {
       if (typeof window !== "undefined") {
-        window.location.href = loginPathReturningToCurrentPage();
+        window.location.href = expiredLoginPath();
       }
       throw new ApiError(
         response.status,

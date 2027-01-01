@@ -77,6 +77,17 @@ describe("LoginPage", () => {
     expect(screen.getByText("form:light")).toBeInTheDocument();
   });
 
+  it("says so when the session has expired", () => {
+    window.history.replaceState(null, "", "/login?expired=1");
+    render(<LoginPage />);
+
+    expect(
+      screen.getByText("Your session has expired. Please sign in again."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Sign in to your account")).toBeNull();
+    window.history.replaceState(null, "", "/");
+  });
+
   it("toggles the theme", async () => {
     theme = "dark";
     render(<LoginPage />);
