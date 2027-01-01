@@ -51,7 +51,7 @@ export function toPlexHttpResponse(reply: PlexReply): PlexHttpResponse {
   return {
     ok: true,
     status: reply.statusCode,
-    json: () => (text ? JSON.parse(text) : {}) as unknown,
+    json: (): unknown => (text ? JSON.parse(text) : {}),
     text: () => text,
   };
 }
