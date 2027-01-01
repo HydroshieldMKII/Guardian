@@ -58,9 +58,6 @@ const subscribe = (subscriber: Subscriber) => {
 /**
  * Subscribes to one named server-pushed event over Server-Sent Events.
  *
- * Every subscription on the page shares one stream, because browsers allow
- * only six HTTP/1.1 connections per host across all tabs.
- *
  * Callers keep polling while `connected` is false, so a dropped stream
  * degrades to the previous behaviour rather than a frozen page. EventSource
  * reconnects on its own, which flips `connected` back without extra work.
