@@ -141,19 +141,22 @@ export class TimeRuleService {
     updateDto: UpdateTimeRuleDto,
   ): Promise<UserTimeRule | null> {
     const rule = await this.findOwnedRule(userId, ruleId);
+    const changes: Partial<UserTimeRule> = Object.fromEntries(
+      Object.entries(updateDto).filter(([, value]) => value != null),
+    );
 
     if (
-      updateDto.dayOfWeek !== undefined ||
-      updateDto.startTime ||
-      updateDto.endTime
+      changes.dayOfWeek !== undefined ||
+      changes.startTime ||
+      changes.endTime
     ) {
       await this.assertSchedulable(
-        asRule({ ...rule, ...updateDto }),
+        asRule({ ...rule, ...changes }),
         (name) => `Updated rule would overlap with existing rule "${name}"`,
       );
     }
 
-    Object.assign(rule, updateDto);
+    Object.assign(rule, changes);
     return this.timeRuleRepository.save(rule);
   }
 

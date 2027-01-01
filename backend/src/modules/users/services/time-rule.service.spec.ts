@@ -12,6 +12,7 @@ import {
   CreatePresetDto,
   TimeRuleService,
 } from '@/modules/users/services/time-rule.service';
+import { UpdateTimeRuleBodyDto } from '@/modules/users/dto/update-time-rule.dto';
 import type { Mock } from 'vitest';
 
 const rule = (overrides: Partial<UserTimeRule> = {}): UserTimeRule =>
@@ -270,6 +271,27 @@ describe('TimeRuleService', () => {
   });
 
   describe('updateTimeRule', () => {
+    it.each([undefined, null])(
+      'keeps the saved times when the others are %s',
+      async (empty) => {
+        repository.findOne.mockResolvedValue(
+          rule({ startTime: '01:00', endTime: '02:00' }),
+        );
+        const dto: UpdateTimeRuleBodyDto = Object.assign(
+          new UpdateTimeRuleBodyDto(),
+          { ruleName: empty, startTime: empty, endTime: '03:00' },
+        );
+
+        await expect(
+          service.updateTimeRule('u1', 1, dto),
+        ).resolves.toMatchObject({
+          ruleName: 'Bedtime',
+          startTime: '01:00',
+          endTime: '03:00',
+        });
+      },
+    );
+
     it('throws when the rule is missing', async () => {
       repository.findOne.mockResolvedValue(null);
       await expect(service.updateTimeRule('u1', 1, {})).rejects.toThrow(
