@@ -54,6 +54,7 @@ export const ConcurrentStreamModal: React.FC<ConcurrentStreamModalProps> = ({
   const { settings } = useSettings();
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [useGlobalDefault, setUseGlobalDefault] = useState(true);
   const [customLimit, setCustomLimit] = useState<string>("0");
 
@@ -66,6 +67,7 @@ export const ConcurrentStreamModal: React.FC<ConcurrentStreamModalProps> = ({
     if (isOpen) {
       const fetchCurrentLimit = async () => {
         setFetching(true);
+        setLoadFailed(false);
         try {
           const info =
             await apiClient.getUserConcurrentStreamInfo<ConcurrentStreamInfo>(
@@ -76,8 +78,7 @@ export const ConcurrentStreamModal: React.FC<ConcurrentStreamModalProps> = ({
           setCustomLimit(hasCustomLimit ? String(info.limit ?? 0) : "0");
         } catch (error) {
           console.error("Failed to fetch concurrent stream info:", error);
-          setUseGlobalDefault(true);
-          setCustomLimit("0");
+          setLoadFailed(true);
         } finally {
           setFetching(false);
         }
@@ -162,6 +163,11 @@ export const ConcurrentStreamModal: React.FC<ConcurrentStreamModalProps> = ({
           <div className="flex items-center justify-center py-10">
             <Loader2 className="size-6 animate-spin text-muted-foreground" />
           </div>
+        ) : loadFailed ? (
+          <p role="alert" className="py-10 text-center text-sm text-blocked">
+            Could not load this user&apos;s stream limit. Close this window and
+            try again.
+          </p>
         ) : (
           <>
             <Panel className="space-y-3">
@@ -219,7 +225,7 @@ export const ConcurrentStreamModal: React.FC<ConcurrentStreamModalProps> = ({
         </Button>
         <Button
           onClick={() => void handleSave()}
-          disabled={loading || Boolean(limitError)}
+          disabled={loading || fetching || loadFailed || Boolean(limitError)}
         >
           {loading && <Loader2 className="size-4 animate-spin" />}
           Save

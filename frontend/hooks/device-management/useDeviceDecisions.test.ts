@@ -57,7 +57,10 @@ beforeEach(() => {
   ].forEach((action) => action.mockResolvedValue(true));
   actions.renameDevice.mockResolvedValue(true);
   actions.grantTemporaryAccess.mockResolvedValue(true);
-  actions.grantBatchTemporaryAccess.mockResolvedValue({ success: true });
+  actions.grantBatchTemporaryAccess.mockResolvedValue({
+    success: true,
+    results: [],
+  });
 });
 
 afterEach(() => jest.useRealTimers());
@@ -99,7 +102,7 @@ describe("useDeviceDecisions", () => {
     );
   });
 
-  it("closes the confirmation quietly when the server refuses", async () => {
+  it("says so when the server refuses a decision", async () => {
     actions.revokeTemporaryAccess.mockResolvedValue(false);
     const { result, refresh } = setup();
 
@@ -109,7 +112,11 @@ describe("useDeviceDecisions", () => {
 
     expect(result.current.confirmAction).toBeNull();
     expect(refresh).not.toHaveBeenCalled();
-    expect(toast).not.toHaveBeenCalled();
+    expect(toast).toHaveBeenCalledWith({
+      title: "Error",
+      description: "Failed to remove temporary access",
+      variant: "destructive",
+    });
   });
 
   it("does nothing when there is nothing to confirm", async () => {
@@ -138,13 +145,16 @@ describe("useDeviceDecisions", () => {
     expect(onRenamed).toHaveBeenCalledWith(7, "Kitchen");
   });
 
-  it("leaves a refused rename alone", async () => {
+  it("says so when a rename is refused", async () => {
     actions.renameDevice.mockResolvedValue(false);
     const { result, onRenamed } = setup();
 
     await act(() => result.current.rename(7, "Kitchen"));
 
     expect(onRenamed).not.toHaveBeenCalled();
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ description: "Failed to rename this device" }),
+    );
   });
 
   it("tells the caller when a device goes back to pending", async () => {
@@ -173,7 +183,7 @@ describe("useDeviceDecisions", () => {
       success: true,
       results: [{ success: true }, { success: false }],
     });
-    const { result } = setup();
+    const { result, onAccessGranted } = setup();
 
     await act(() => result.current.grantTemporaryAccess([7, 8], 30));
 
@@ -187,5 +197,7 @@ describe("useDeviceDecisions", () => {
         title: "Some devices were not granted access",
       }),
     );
+    expect(toast).toHaveBeenCalledTimes(1);
+    expect(onAccessGranted).toHaveBeenCalled();
   });
 });

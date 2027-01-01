@@ -199,7 +199,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       "Failed to create admin",
     );
-    setUser(data.user);
+    applySession({ user: data.user, userType: "admin" });
     setSetupRequired(false);
   };
 

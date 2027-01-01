@@ -55,6 +55,13 @@ const SUCCESS = {
   },
 };
 
+const FAILURE = {
+  approve: "Failed to approve this device",
+  reject: "Failed to reject this device",
+  delete: "Failed to delete this device",
+  removeTemporaryAccess: "Failed to remove temporary access",
+};
+
 const copyFor = (action: ConfirmAction, device: UserDevice) =>
   CONFIRM_COPY[
     action === "toggle"
@@ -84,18 +91,23 @@ export function useDeviceDecisions({
     null,
   );
 
+  const toastError = (description: string) =>
+    toast({ title: "Error", description, variant: "destructive" });
+
   const refreshSoon = () => setTimeout(() => void refresh(), REFRESH_DELAY_MS);
 
   const decide = async (
     deviceId: number,
     request: (deviceId: number) => Promise<boolean>,
-    success: { title: string; description: string },
+    action: keyof typeof SUCCESS,
   ) => {
     try {
       setActionLoading(deviceId);
       if (await request(deviceId)) {
         refreshSoon();
-        toast({ ...success, variant: "success" });
+        toast({ ...SUCCESS[action], variant: "success" });
+      } else {
+        toastError(FAILURE[action]);
       }
     } finally {
       setActionLoading(null);
@@ -104,22 +116,22 @@ export function useDeviceDecisions({
   };
 
   const approve = (deviceId: number) =>
-    decide(deviceId, deviceActions.approveDevice, SUCCESS.approve);
+    decide(deviceId, deviceActions.approveDevice, "approve");
   const reject = (deviceId: number) =>
-    decide(deviceId, deviceActions.rejectDevice, SUCCESS.reject);
+    decide(deviceId, deviceActions.rejectDevice, "reject");
 
   const run = {
     approve: (device: UserDevice) => approve(device.id),
     reject: (device: UserDevice) => reject(device.id),
     delete: (device: UserDevice) =>
-      decide(device.id, deviceActions.deleteDevice, SUCCESS.delete),
+      decide(device.id, deviceActions.deleteDevice, "delete"),
     toggle: (device: UserDevice) =>
       device.status === "approved" ? reject(device.id) : approve(device.id),
     removeTemporaryAccess: (device: UserDevice) =>
       decide(
         device.id,
         deviceActions.revokeTemporaryAccess,
-        SUCCESS.removeTemporaryAccess,
+        "removeTemporaryAccess",
       ),
   } satisfies Record<ConfirmAction, (device: UserDevice) => Promise<void>>;
 
@@ -157,6 +169,8 @@ export function useDeviceDecisions({
       if (await deviceActions.renameDevice(deviceId, newName)) {
         onRenamed(deviceId, newName);
         refreshSoon();
+      } else {
+        toastError("Failed to rename this device");
       }
     } finally {
       setActionLoading(null);
@@ -169,6 +183,7 @@ export function useDeviceDecisions({
     bypassPolicies?: boolean,
   ) => {
     try {
+      let failed = 0;
       setActionLoading(deviceIds[0]);
       if (deviceIds.length === 1) {
         const success = await deviceActions.grantTemporaryAccess(
@@ -177,11 +192,7 @@ export function useDeviceDecisions({
           bypassPolicies,
         );
         if (!success) {
-          toast({
-            title: "Error",
-            description: "Failed to grant temporary access",
-            variant: "destructive",
-          });
+          toastError("Failed to grant temporary access");
           return;
         }
       } else {
@@ -191,28 +202,23 @@ export function useDeviceDecisions({
           bypassPolicies,
         );
         if (!result.success) {
-          toast({
-            title: "Error",
-            description: "Failed to grant temporary access to these devices",
-            variant: "destructive",
-          });
+          toastError("Failed to grant temporary access to these devices");
           return;
         }
 
-        const batchResults = result.results as
-          { success: boolean }[] | undefined;
-        const failedDevices = batchResults?.filter((r) => !r.success) || [];
-        if (failedDevices.length > 0) {
-          toast({
-            title: "Some devices were not granted access",
-            description: `${deviceIds.length - failedDevices.length} of ${deviceIds.length} devices were granted temporary access. Try the remaining ${failedDevices.length} again.`,
-            variant: "destructive",
-          });
-        }
+        failed = result.results.filter((r) => !r.success).length;
       }
 
       refreshSoon();
       onAccessGranted();
+      if (failed > 0) {
+        toast({
+          title: "Some devices were not granted access",
+          description: `${deviceIds.length - failed} of ${deviceIds.length} devices were granted temporary access. Try the remaining ${failed} again.`,
+          variant: "destructive",
+        });
+        return;
+      }
       toast({
         title: "Temporary access granted",
         description: `Temporary access granted to ${deviceIds.length} device${deviceIds.length > 1 ? "s" : ""} for ${formatMinutes(durationMinutes)}`,

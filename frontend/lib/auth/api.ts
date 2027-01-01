@@ -39,7 +39,7 @@ export async function authRequest(
   });
 
   if (!response.ok) {
-    const error = (await response.json()) as ErrorResponse;
+    const error = (await response.json().catch(() => ({}))) as ErrorResponse;
     throw new Error(error.message || fallback);
   }
 

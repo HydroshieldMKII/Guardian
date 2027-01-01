@@ -53,12 +53,19 @@ type QualitySource = Pick<PlexSession, "Media" | "Session">;
 
 export const getContentTitle = (session: ContentTitleSource) => {
   if (session.type === "episode" && session.grandparentTitle) {
-    return `${session.grandparentTitle} - ${session.parentTitle}: ${session.title}`;
+    return [
+      [session.grandparentTitle, session.parentTitle]
+        .filter(Boolean)
+        .join(" - "),
+      session.title,
+    ]
+      .filter(Boolean)
+      .join(": ");
   }
-  if (session.type === "movie") {
+  if (session.type === "movie" && session.title && session.year) {
     return `${session.title} (${session.year})`;
   }
-  if (session.type === "track") {
+  if (session.type === "track" && session.title) {
     let title = session.grandparentTitle
       ? `${session.grandparentTitle} - ${session.title}`
       : session.title;

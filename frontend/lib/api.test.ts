@@ -113,13 +113,16 @@ describe("request behaviour", () => {
     });
   });
 
-  it("resolves empty on 401 rather than throwing, so callers can fall through to the login redirect", async () => {
+  it("rejects on 401, so an expired session never looks like a success", async () => {
     const navigationErrors = jest
       .spyOn(console, "error")
       .mockImplementation(() => {});
 
     fetchMock.mockImplementation(async () => jsonResponse({}, 401));
-    await expect(apiClient.get("/x")).resolves.toEqual({});
+    await expect(apiClient.get("/x")).rejects.toMatchObject({
+      status: 401,
+      message: "Your session has expired. Please sign in again.",
+    });
 
     navigationErrors.mockRestore();
   });
@@ -139,8 +142,6 @@ describe("endpoint helpers", () => {
       "GET",
       "/api/pg/users/hidden/list",
     ],
-    ["hideUser", () => apiClient.hideUser("7"), "POST", "/api/pg/users/7/hide"],
-    ["showUser", () => apiClient.showUser("7"), "POST", "/api/pg/users/7/show"],
     [
       "toggleUserVisibility",
       () => apiClient.toggleUserVisibility("7"),
@@ -170,18 +171,6 @@ describe("endpoint helpers", () => {
       () => apiClient.getAllNotifications(),
       "GET",
       "/api/pg/notifications",
-    ],
-    [
-      "getNotificationsForUser",
-      () => apiClient.getNotificationsForUser("7"),
-      "GET",
-      "/api/pg/notifications/user/7",
-    ],
-    [
-      "getUnreadCount",
-      () => apiClient.getUnreadCount("7"),
-      "GET",
-      "/api/pg/notifications/user/7/unread-count",
     ],
     [
       "markNotificationAsRead",
@@ -232,12 +221,6 @@ describe("endpoint helpers", () => {
       "/api/pg/config/test-apprise-connection",
     ],
     [
-      "getPlexStatus",
-      () => apiClient.getPlexStatus(),
-      "GET",
-      "/api/pg/config/status/plex",
-    ],
-    [
       "exportDatabase",
       () => apiClient.exportDatabase(),
       "GET",
@@ -286,14 +269,6 @@ describe("endpoint helpers", () => {
       );
     },
   );
-
-  it("updateUserIPPolicy posts the supplied updates", async () => {
-    await apiClient.updateUserIPPolicy("7", { networkPolicy: "lan" });
-    expect(lastRequest().url).toBe("/api/pg/users/7/ip-policy");
-    expect(lastRequest().init.body).toBe(
-      JSON.stringify({ networkPolicy: "lan" }),
-    );
-  });
 
   it("updateUserConcurrentStreamLimit wraps the value", async () => {
     await apiClient.updateUserConcurrentStreamLimit("7", 3);

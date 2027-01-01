@@ -96,6 +96,19 @@ describe("getContentTitle", () => {
     ).toBe("Arrival (2016)");
   });
 
+  it.each([
+    [{ type: "movie", title: "Arrival" }, "Arrival"],
+    [{ type: "movie" }, "Unknown title"],
+    [{ type: "track", grandparentTitle: "Artist" }, "Unknown title"],
+    [{ type: "episode", grandparentTitle: "Severance" }, "Severance"],
+    [
+      { type: "episode", grandparentTitle: "Severance", title: "Pilot" },
+      "Severance: Pilot",
+    ],
+  ])("leaves out what Plex did not send in %j", (session, expected) => {
+    expect(getContentTitle(session)).toBe(expected);
+  });
+
   it("renders a track as artist and title", () => {
     expect(
       getContentTitle({

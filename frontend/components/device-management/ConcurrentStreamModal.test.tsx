@@ -150,11 +150,14 @@ describe("ConcurrentStreamModal", () => {
       expect(screen.getByLabelText(/Custom limit/)).toHaveValue(0);
     });
 
-    it("falls back to the global default when the fetch fails", async () => {
+    it("refuses to save over a limit it could not load", async () => {
       getUserConcurrentStreamInfo.mockRejectedValue(new Error("nope"));
-      await renderModal();
+      render(<ConcurrentStreamModal isOpen onClose={jest.fn()} userId="u-1" />);
 
-      expect(screen.getByRole("switch")).toBeChecked();
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Could not load this user's stream limit",
+      );
+      expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
       expect(consoleError).toHaveBeenCalledWith(
         "Failed to fetch concurrent stream info:",
         expect.any(Error),

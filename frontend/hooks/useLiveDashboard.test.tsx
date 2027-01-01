@@ -20,7 +20,7 @@ class FakeEventSource implements EventSource {
   readonly CONNECTING = 0;
   readonly OPEN = 1;
   readonly CLOSED = 2;
-  readonly readyState = 0;
+  readyState = 0;
   readonly url: string;
   readonly withCredentials: boolean;
 
@@ -236,6 +236,57 @@ describe("event names", () => {
     latest().emit(NOTIFICATIONS_EVENT, JSON.stringify([{ id: 1 }]));
 
     expect(onUpdate).not.toHaveBeenCalled();
+  });
+});
+
+describe("sharing", () => {
+  const both = (notifications = true) =>
+    renderHook(
+      ({ enabled }) => ({
+        dashboard: useLiveDashboard(jest.fn()),
+        notifications: useLiveEvent(NOTIFICATIONS_EVENT, jest.fn(), enabled),
+      }),
+      { initialProps: { enabled: notifications } },
+    );
+
+  it("serves every subscription on the page from one stream", () => {
+    const { result } = both();
+
+    latest().emit(DASHBOARD_EVENT, JSON.stringify({ n: 1 }));
+    latest().emit(NOTIFICATIONS_EVENT, JSON.stringify([{ id: 1 }]));
+
+    expect(FakeEventSource.instances).toHaveLength(1);
+    expect(result.current.dashboard.lastUpdate).toEqual({ n: 1 });
+    expect(result.current.notifications.lastUpdate).toEqual([{ id: 1 }]);
+  });
+
+  it("tells a late subscriber the stream is already open", () => {
+    const { result, rerender } = both(false);
+    latest().open();
+
+    rerender({ enabled: true });
+
+    expect(result.current.notifications.connected).toBe(true);
+  });
+
+  it("keeps the stream until the last subscriber leaves", () => {
+    const { rerender, unmount } = both();
+    const source = latest();
+
+    rerender({ enabled: false });
+    expect(source.close).not.toHaveBeenCalled();
+
+    unmount();
+    expect(source.close).toHaveBeenCalledTimes(1);
+  });
+
+  it("replaces a stream the browser gave up on", () => {
+    const { rerender } = both(false);
+    latest().readyState = FakeEventSource.CLOSED;
+
+    rerender({ enabled: true });
+
+    expect(FakeEventSource.instances).toHaveLength(2);
   });
 });
 

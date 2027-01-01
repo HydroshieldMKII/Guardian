@@ -35,7 +35,9 @@ describe("updateUserPreference", () => {
 
     expect(lastRequest().url).toBe("/api/pg/users/42/preference");
     expect(lastRequest().init.method).toBe("POST");
-    expect(lastRequest().init.body).toBe(JSON.stringify({ defaultBlock: true }));
+    expect(lastRequest().init.body).toBe(
+      JSON.stringify({ defaultBlock: true }),
+    );
   });
 
   it("supports clearing the override with null", async () => {
