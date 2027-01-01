@@ -54,6 +54,19 @@ describe('PlexController', () => {
       expect(send).toHaveBeenCalledWith(Buffer.from('image-bytes'));
     });
 
+    it.each([
+      ['../../status/sessions?', ''],
+      ['1234/children', ''],
+      ['1234', '../../../identity'],
+      ['1234', '9?x=1'],
+    ])('refuses the id %p with timestamp %p', async (ratingKey, timestamp) => {
+      const { res, status } = responseStub();
+      await controller.getMedia('thumb', ratingKey, timestamp, res);
+
+      expect(status).toHaveBeenCalledWith(400);
+      expect(plexClient.requestMedia).not.toHaveBeenCalled();
+    });
+
     it('appends the cache-busting timestamp to the endpoint', async () => {
       const { res } = responseStub();
       await controller.getMedia('thumb', '1234', '99', res);

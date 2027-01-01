@@ -5,6 +5,7 @@ import { StopCode } from '@/common/utils/stop-codes';
 import {
   AppriseNotificationData,
   AppriseResult,
+  hideUrls,
   runApprise,
 } from '@/modules/config/services/apprise-cli';
 import {
@@ -58,12 +59,16 @@ export class AppriseService {
           `Apprise notification sent successfully to ${appriseConfiguration.urls.length} service(s)`,
         );
       } else {
-        this.logger.error(`Apprise notification failed: ${result.message}`);
+        this.logger.error(
+          `Apprise notification failed: ${hideUrls(result.message)}`,
+        );
       }
 
       return result;
     } catch (error) {
-      this.logger.error('Error sending Apprise notification:', error);
+      this.logger.error(
+        `Error sending Apprise notification: ${errorMessage(error)}`,
+      );
       return {
         success: false,
         message: `Apprise notification error: ${errorMessage(error)}`,
@@ -144,7 +149,7 @@ export class AppriseService {
     const invalidUrls = urlList.filter((url) => !isValidAppriseUrl(url));
 
     if (invalidUrls.length > 0) {
-      this.logger.warn(`Invalid Apprise URLs found: ${invalidUrls.join(', ')}`);
+      this.logger.warn(`${invalidUrls.length} invalid Apprise URL(s) found`);
       return {
         success: false,
         message: `Invalid service URLs found: ${invalidUrls.join(', ')}. Please check the URL format.`,

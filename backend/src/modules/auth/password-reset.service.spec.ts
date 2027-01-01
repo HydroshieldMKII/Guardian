@@ -226,6 +226,17 @@ describe('PasswordResetService', () => {
       );
     });
 
+    it('answers without waiting for the email to be sent', async () => {
+      emailService.sendPasswordResetEmail.mockReturnValue(
+        new Promise<void>(() => undefined),
+      );
+
+      await expect(
+        service.requestReset('owner@example.com'),
+      ).resolves.toBeUndefined();
+      expect(emailService.sendPasswordResetEmail).toHaveBeenCalled();
+    });
+
     it('stores only a hash of the token', async () => {
       await service.requestReset('owner@example.com');
 
