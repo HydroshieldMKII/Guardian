@@ -46,9 +46,9 @@ describe('admin recovery scripts', () => {
       'Sup3r-Secret-Pass',
     );
 
-    const [{ passwordHash }] = await dataSource.query(
-      'SELECT passwordHash FROM admin_users',
-    );
+    const [{ passwordHash }] = await dataSource.query<
+      { passwordHash: string }[]
+    >('SELECT passwordHash FROM admin_users');
     expect(stdout).toContain('Rows affected: 1');
     expect(await bcrypt.compare('Sup3r-Secret-Pass', passwordHash)).toBe(true);
   });
@@ -66,7 +66,7 @@ describe('admin recovery scripts', () => {
 
     await node('disable-captcha.js');
 
-    const [{ value }] = await dataSource.query(
+    const [{ value }] = await dataSource.query<{ value: string }[]>(
       `SELECT value FROM app_settings WHERE key = 'CLOUDFLARE_TURNSTILE_SITE_KEY'`,
     );
     expect(value).toBe('');

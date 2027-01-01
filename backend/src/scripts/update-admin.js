@@ -85,8 +85,8 @@ async function updateAdmin() {
       process.exit(1);
     }
 
-    console.log(`  Successfully updated password for user: ${username}`);
-    console.log(`  Rows affected: ${changes}`);
+    console.log(`Successfully updated password for user: ${username}`);
+    console.log(`Rows affected: ${changes}`);
 
     db.close();
   } catch (error) {

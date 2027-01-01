@@ -45,17 +45,17 @@ async function disableCaptcha() {
 
     for (const key of settingsToDisable) {
       if (clear.run('', key).changes > 0) {
-        console.log(` Cleared ${key}`);
+        console.log(`Cleared ${key}`);
       } else {
-        console.log(`  ${key} not found in database`);
+        console.log(`${key} not found in database`);
       }
     }
 
     db.close();
 
-    console.log(`\n Captcha disabled successfully!`);
+    console.log(`\nCaptcha disabled successfully!`);
   } catch (error) {
-    console.error('\n Error:', error);
+    console.error('\nError:', error);
     process.exit(1);
   }
 }
