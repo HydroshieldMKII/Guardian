@@ -268,6 +268,20 @@ describe("EditProfileModal", () => {
       );
     });
 
+    it("leaves the avatar out when none was ever set", async () => {
+      user = { ...admin, avatarUrl: null };
+      const { ui } = await renderModal();
+      const save = screen.getByRole("button", { name: /Save changes/ });
+      expect(save).toBeDisabled();
+
+      await ui.type(screen.getByLabelText("Username"), "2");
+      await ui.click(save);
+
+      await waitFor(() =>
+        expect(updateProfile).toHaveBeenCalledWith({ username: "testuser2" }),
+      );
+    });
+
     it("cannot be saved when nothing has changed", async () => {
       await renderModal();
       expect(
@@ -325,7 +339,7 @@ describe("EditProfileModal", () => {
     it("rejects an oversized image", async () => {
       await renderModal();
       const big = new File(["x"], "big.png", { type: "image/png" });
-      Object.defineProperty(big, "size", { value: 6 * 1024 * 1024 });
+      Object.defineProperty(big, "size", { value: 4 * 1024 * 1024 });
 
       await selectFile(big);
 

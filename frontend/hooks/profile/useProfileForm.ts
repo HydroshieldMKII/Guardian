@@ -11,7 +11,7 @@ export interface ProfileFields {
   avatarUrl: string;
 }
 
-const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+const MAX_AVATAR_BYTES = 3.5 * 1024 * 1024;
 
 const EMPTY_PROFILE: ProfileFields = { username: "", email: "", avatarUrl: "" };
 
@@ -27,6 +27,7 @@ export function useProfileForm(open: boolean, onSaved: () => void) {
   const { user, updateProfile } = useAuth();
   const { toast } = useToast();
   const admin = user && isAdminUser(user) ? user : null;
+  const savedAvatar = admin?.avatarUrl || "";
   const [fields, setFields] = useState<ProfileFields>(EMPTY_PROFILE);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -36,13 +37,13 @@ export function useProfileForm(open: boolean, onSaved: () => void) {
       setFields({
         username: admin.username,
         email: admin.email,
-        avatarUrl: admin.avatarUrl || "",
+        avatarUrl: savedAvatar,
       });
     }
     if (!open) {
       setError(null);
     }
-  }, [open, admin]);
+  }, [open, admin, savedAvatar]);
 
   const setField = (key: keyof ProfileFields, value: string) =>
     setFields((prev) => ({ ...prev, [key]: value }));
@@ -53,7 +54,7 @@ export function useProfileForm(open: boolean, onSaved: () => void) {
     admin &&
     (fields.username !== admin.username ||
       fields.email !== admin.email ||
-      fields.avatarUrl !== admin.avatarUrl),
+      fields.avatarUrl !== savedAvatar),
   );
 
   const submit = async (event: Pick<React.FormEvent, "preventDefault">) => {
@@ -73,7 +74,7 @@ export function useProfileForm(open: boolean, onSaved: () => void) {
         if (fields.email !== admin.email) {
           updates.email = fields.email;
         }
-        if (fields.avatarUrl !== admin.avatarUrl) {
+        if (fields.avatarUrl !== savedAvatar) {
           updates.avatarUrl = fields.avatarUrl;
         }
       }
@@ -112,7 +113,7 @@ export function useProfileForm(open: boolean, onSaved: () => void) {
     if (file.size > MAX_AVATAR_BYTES) {
       toast({
         title: "File too large",
-        description: "Image must be smaller than 5MB",
+        description: "Image must be smaller than 3.5 MB",
         variant: "destructive",
       });
       return;
